@@ -1,0 +1,93 @@
+[
+  {
+    "id": 1,
+    "nom": "Netflix",
+    "categorie": "Streaming",
+    "type": "Profil partagé",
+    "image": "",
+    "offres": [
+      {
+        "libelle": "1 mois",
+        "prix": 5,
+        "jours": 30
+      },
+      {
+        "libelle": "3 mois",
+        "prix": 13,
+        "jours": 90
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "nom": "Prime Video",
+    "categorie": "Streaming",
+    "type": "Profil partagé",
+    "image": "",
+    "offres": [
+      {
+        "libelle": "1 mois",
+        "prix": 3,
+        "jours": 30
+      },
+      {
+        "libelle": "3 mois",
+        "prix": 8,
+        "jours": 90
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "nom": "Spotify Premium",
+    "categorie": "Streaming",
+    "type": "Compte individuel",
+    "image": "",
+    "offres": [
+      {
+        "libelle": "1 mois",
+        "prix": 4,
+        "jours": 30
+      },
+      {
+        "libelle": "3 mois",
+        "prix": 11,
+        "jours": 90
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "nom": "Écouteurs Bluetooth",
+    "categorie": "Accessoires",
+    "type": "Exemple : remplace par tes vrais produits",
+    "image": "",
+    "offres": [
+      {
+        "libelle": "Noir",
+        "prix": 15
+      },
+      {
+        "libelle": "Blanc",
+        "prix": 15
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "nom": "Powerbank 20 000 mAh",
+    "categorie": "Accessoires",
+    "type": "Exemple : remplace par tes vrais produits",
+    "image": "",
+    "offres": [
+      {
+        "libelle": "1 pièce",
+        "prix": 22
+      },
+      {
+        "libelle": "Pack de 2",
+        "prix": 40
+      }
+    ]
+  }
+]
