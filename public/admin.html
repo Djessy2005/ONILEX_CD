@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <title>Administration</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="page-admin">
+  <header class="haut">
+    <a class="marque" href="/">← Voir la boutique</a>
+    <button id="btn-deconnexion" class="lien-haut" hidden>Se déconnecter</button>
+  </header>
+
+  <section class="admin-titre">
+    <h1>Mes produits</h1>
+    <p>Crée, modifie et supprime tes produits et tes prix. Les changements apparaissent tout de suite sur le site.</p>
+  </section>
+
+  <main class="admin-main">
+    <!-- Connexion -->
+    <section id="connexion" class="bloc">
+      <label for="mdp">Mot de passe</label>
+      <input id="mdp" class="champ" type="password" autocomplete="current-password">
+      <p id="erreur-connexion" class="erreur" role="alert"></p>
+      <button id="btn-connexion" class="gros-bouton plein">Se connecter</button>
+    </section>
+
+    <!-- Éditeur (visible après connexion) -->
+    <div id="editeur" hidden>
+      <div id="liste"></div>
+      <button id="btn-ajout" class="bouton-contour">+ Nouveau produit</button>
+
+      <section class="bloc commandes">
+        <h2>Dernières commandes <span id="a-livrer" class="pastille" hidden></span></h2>
+        <div class="defile"><table id="table-commandes"></table></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="barre" class="barre" hidden>
+    <span id="etat"></span>
+    <button id="btn-enregistrer" class="gros-bouton">Enregistrer</button>
+  </div>
+
+  <!-- Fenêtre : livrer / modifier les accès d'une commande payée -->
+  <dialog id="livraison" class="modale" aria-labelledby="l-titre">
+    <button class="fermer" id="l-fermer" aria-label="Fermer">×</button>
+    <h2 id="l-titre">Livrer la commande</h2>
+    <p id="l-resume" class="resume"></p>
+
+    <label for="l-identifiant">Email / identifiant du compte</label>
+    <input id="l-identifiant" autocomplete="off">
+    <label for="l-profil" class="espace">Profil du client</label>
+    <input id="l-profil" autocomplete="off">
+    <label for="l-pin" class="espace">Code PIN / mot de passe</label>
+    <input id="l-pin" autocomplete="off">
+    <label for="l-note" class="espace">Note pour le client (facultatif)</label>
+    <input id="l-note" autocomplete="off">
+    <label for="l-fin" class="espace">Fin de l’abonnement (facultatif)</label>
+    <input id="l-fin" type="date">
+    <p class="aide">Le client voit combien de jours il lui reste jusqu’à cette date. Pour prolonger, choisis une date plus lointaine.</p>
+    <p id="l-erreur" class="erreur" role="alert"></p>
+    <button id="l-ok" class="payer">Enregistrer et livrer</button>
+    <button id="l-lien" class="payer contour">Copier le lien du client</button>
+  </dialog>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

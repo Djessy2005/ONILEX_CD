@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Mes commandes</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/abonnement.css">
+</head>
+<body>
+  <header class="haut">
+    <a class="marque" href="/" id="marque">← Retour à la boutique</a>
+  </header>
+
+  <section class="page-titre">
+    <h1>Mes commandes</h1>
+    <p>Retrouve ici tes accès et le nombre de jours qu’il te reste.</p>
+  </section>
+
+  <main class="page-main">
+    <div id="liste"></div>
+    <p id="vide" class="vide" hidden>Aucune commande enregistrée sur cet appareil. Si tu as déjà commandé, utilise le formulaire ci-dessous.</p>
+
+    <section class="retrouver">
+      <h2>Retrouver une commande</h2>
+      <p>Tu as changé de téléphone ? Entre la référence de ta commande (elle commence par CMD-) et le numéro Mobile Money utilisé pour payer.</p>
+      <label for="r-ref">Référence</label>
+      <input id="r-ref" class="champ" placeholder="CMD-XXXXXXXX-XXXXXXXX" autocapitalize="characters" autocomplete="off">
+      <label for="r-tel">Numéro Mobile Money</label>
+      <input id="r-tel" class="champ" type="tel" inputmode="tel" placeholder="Ex : 0991234567">
+      <p id="r-erreur" class="erreur" role="alert"></p>
+      <button id="r-ok" class="payer">Retrouver</button>
+    </section>
+  </main>
+
+  <script src="js/mon-abonnement.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Boutique</title>
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="haut">
+    <a class="marque" href="#" id="marque">Ma boutique</a>
+    <nav class="liens-haut"><a class="lien-haut" href="#produits">Produits</a><a class="lien-haut" href="mon-abonnement.html">Mes commandes</a></nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-texte">
+      <h1>Commande ici,<br>paie avec ton<br><span class="accent">Mobile Money</span></h1>
+      <p>M-Pesa, Airtel Money, Orange Money ou Africell Money. Tu valides sur ton téléphone avec ton code PIN, on s’occupe du reste.</p>
+      <a class="cta" href="#produits">Voir les produits</a>
+    </div>
+    <div class="hero-3d">
+      <canvas id="scene3d" aria-hidden="true"></canvas>
+    </div>
+  </section>
+
+  <main id="produits">
+    <p id="bandeau-test" class="bandeau" hidden>Mode test : aucun vrai paiement n’est effectué.</p>
+
+    <div class="outils">
+      <nav id="filtres" class="filtres" aria-label="Catégories"></nav>
+      <input id="recherche" class="recherche" type="search" placeholder="Rechercher un produit" aria-label="Rechercher un produit">
+    </div>
+
+    <div id="catalogue" class="grille" aria-live="polite"></div>
+    <p id="aucun" class="aucun" hidden>Aucun produit ne correspond.</p>
+  </main>
+
+  <section class="etapes">
+    <h2>Comment ça marche</h2>
+    <ol>
+      <li><strong>Choisis</strong> ton produit et ton option.</li>
+      <li><strong>Entre</strong> ton numéro Mobile Money.</li>
+      <li><strong>Valide</strong> la demande reçue sur ton téléphone avec ton code PIN.</li>
+      <li><strong>Reçois</strong> ta commande : on te répond sur WhatsApp.</li>
+    </ol>
+  </section>
+
+  <footer class="pied">
+    <span id="marque-pied">Ma boutique</span>
+    <a id="lien-whatsapp" href="#" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a>
+  </footer>
+
+  <!-- Fenêtre de paiement -->
+  <dialog id="modale" class="modale" aria-labelledby="m-titre">
+    <button class="fermer" id="m-fermer" aria-label="Fermer">×</button>
+    <h2 id="m-titre"></h2>
+    <p id="m-resume" class="resume"></p>
+
+    <div id="m-saisie">
+      <label for="m-tel">Numéro Mobile Money</label>
+      <input id="m-tel" type="tel" inputmode="tel" placeholder="Ex : 0991234567" autocomplete="tel">
+      <p class="aide">Tu recevras une demande de paiement sur ce numéro. Valide-la avec ton code PIN.</p>
+      <p id="m-erreur" class="erreur" role="alert"></p>
+      <button id="m-payer" class="payer">Payer</button>
+    </div>
+
+    <div id="m-attente" hidden>
+      <div class="rond" aria-hidden="true"></div>
+      <p class="gros">Regarde ton téléphone</p>
+      <p class="aide">Une demande de paiement vient d’être envoyée. Saisis ton code PIN pour confirmer. Cette fenêtre se met à jour toute seule.</p>
+    </div>
+
+    <div id="m-succes" hidden>
+      <p class="gros">Paiement confirmé</p>
+      <p class="aide">Référence : <strong id="m-ref"></strong></p>
+      <p class="aide">Suis ta commande, tes accès et le nombre de jours restants sur la page « Mes commandes ».</p>
+      <a id="m-suivi" class="payer lien">Voir ma commande</a>
+      <a id="m-whatsapp" class="payer lien contour" target="_blank" rel="noopener">Prévenir sur WhatsApp</a>
+    </div>
+
+    <div id="m-echec" hidden>
+      <p class="gros">Paiement non effectué</p>
+      <p id="m-echec-msg" class="aide"></p>
+      <button id="m-retour" class="payer">Réessayer</button>
+    </div>
+  </dialog>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/hero3d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

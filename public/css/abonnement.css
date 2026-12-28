@@ -1,0 +1,53 @@
+.page-titre, .page-main { max-width: 760px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+.page-titre { padding-top: 16px; padding-bottom: 20px; }
+.page-titre h1 { margin: 0 0 6px; font-size: clamp(2.2rem, 7vw, 3.4rem); font-weight: 800; font-stretch: 78%; line-height: 1; }
+.page-titre p { margin: 0; color: var(--encre-douce); }
+.page-main { padding-bottom: 64px; }
+
+.abo { background: #fff; border: 1px solid var(--trait); border-radius: var(--rayon); box-shadow: var(--ombre); padding: 22px; margin-bottom: 18px; }
+.abo-haut { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.abo h2 { margin: 0; font-size: 1.7rem; font-weight: 800; font-stretch: 85%; line-height: 1.1; }
+.abo-detail { margin: 4px 0 0; color: var(--encre-douce); font-size: 0.95rem; }
+.badge { flex: none; padding: 5px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; background: var(--doux); color: var(--encre-douce); }
+.badge.actif { background: #dff7ec; color: #0b7a55; }
+.badge.bientot { background: #fff0d6; color: #9a5b00; }
+.badge.fini { background: #fde3e7; color: #b3122b; }
+.badge.attente { background: #e9e6ff; color: var(--violet-fonce); }
+
+/* Compte à rebours */
+.compte { margin-top: 18px; padding: 18px 20px; border-radius: 20px; background: var(--doux); }
+.compte-chiffre { display: flex; align-items: baseline; gap: 10px; }
+.compte-chiffre strong { font-size: 3.6rem; font-weight: 800; font-stretch: 78%; line-height: 1; color: var(--violet); }
+.compte-chiffre span { font-weight: 700; color: var(--encre); }
+.compte.bientot .compte-chiffre strong { color: #d97706; }
+.compte.fini .compte-chiffre strong { color: #c4162f; }
+.barre-jours { height: 10px; border-radius: 999px; background: #dcdff0; overflow: hidden; margin: 14px 0 8px; }
+.barre-jours i { display: block; height: 100%; border-radius: 999px; background: var(--violet); transition: width 0.8s ease-out; }
+.compte.bientot .barre-jours i { background: #f59e0b; }
+.compte.fini .barre-jours i { background: #c4162f; }
+.compte-fin { margin: 0; color: var(--encre-douce); font-size: 0.95rem; }
+
+/* Accès */
+.acces { margin-top: 16px; border: 1px solid var(--trait); border-radius: 20px; overflow: hidden; }
+.acces-ligne { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--trait); }
+.acces-ligne:first-child { border-top: 0; }
+.acces-ligne small { display: block; color: var(--encre-douce); font-weight: 600; }
+.acces-ligne strong { font-size: 1.15rem; overflow-wrap: anywhere; }
+.copier { flex: none; font: inherit; font-weight: 700; font-size: 0.88rem; padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--trait); background: #fff; color: var(--encre); cursor: pointer; }
+.copier:hover { border-color: var(--violet); color: var(--violet); }
+.copier:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+
+.message { margin: 16px 0 0; padding: 14px 18px; border-radius: 16px; background: var(--doux); color: var(--encre-douce); }
+.abo-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.abo-actions .payer { width: auto; margin: 0; padding: 12px 22px; font-size: 1rem; flex: 1 1 200px; }
+.payer.contour { background: #fff; color: var(--encre); border: 1.5px solid var(--trait); box-shadow: none; }
+.payer.contour:hover { border-color: var(--encre); background: #fff; }
+
+.vide { color: var(--encre-douce); padding: 8px 0 24px; }
+.retrouver { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--trait); }
+.retrouver h2 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 800; font-stretch: 85%; }
+.retrouver p { color: var(--encre-douce); margin: 0 0 16px; }
+.retrouver label { display: block; font-weight: 700; margin: 12px 0 6px; }
+.champ { width: 100%; font: inherit; padding: 13px 16px; border-radius: 14px; border: 1.5px solid var(--trait); background: var(--doux); color: var(--encre); }
+.champ:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; background: #fff; }
+.retrouver .erreur { min-height: 1.4em; }
