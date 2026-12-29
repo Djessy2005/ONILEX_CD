@@ -315,7 +315,7 @@ main { padding-top: 24px; scroll-margin-top: 8px; }
   .rond { animation: none; }
 }
 
-/* ---------- Navigation ONILEX CD ---------- */
+/* ---------- Navigation ONILEX_SHOP ---------- */
 .nav-principal { flex: 1 1 auto; justify-content: center; align-items: center; gap: 14px; }
 .menu-produits { position: relative; }
 .menu-produits summary { cursor: pointer; list-style: none; }
@@ -386,3 +386,4 @@ main { padding-top: 24px; scroll-margin-top: 8px; }
 .petit-panier:disabled { opacity: .55; cursor: wait; }
 .total-panier { margin: 10px 0 0; text-align: right; font-weight: 700; }
 @media (max-width: 760px) { .bouton-panier { padding: 8px 11px; } }
+.badge-economie { display: inline-flex; align-items: center; width: fit-content; padding: 4px 9px; border-radius: 999px; background: #e4f7ed; color: #13734a; font-size: .76rem; font-weight: 800; }
