@@ -24,7 +24,7 @@ const NUMERO_WHATSAPP = process.env.NUMERO_WHATSAPP || "243000000000";
 const MERCHANT = process.env.FLEXPAY_MERCHANT || "";
 const TOKEN = process.env.FLEXPAY_TOKEN || "";
 const DEVISE = "USD";
-const NOM_BOUTIQUE = process.env.NOM_BOUTIQUE || "ONILEX CD";
+const NOM_BOUTIQUE = process.env.NOM_BOUTIQUE || "ONILEX_SHOP";
 const MOT_DE_PASSE_ADMIN = process.env.ADMIN_PASSWORD || "";
 
 function genererCodeInterne(codesDejaPris) {
