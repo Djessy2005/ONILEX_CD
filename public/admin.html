@@ -31,11 +31,23 @@
 
     <!-- Éditeur (visible après connexion) -->
     <div id="editeur" hidden>
+      <p class="actions-admin">
+        <a class="gros-bouton lien" href="scan.html">Ouvrir le scanner des commandes</a>
+        <a class="bouton-contour" href="etiquettes.html">Imprimer les codes-barres</a>
+      </p>
       <div id="liste"></div>
       <button id="btn-ajout" class="bouton-contour">+ Nouveau produit</button>
 
       <section class="bloc commandes">
-        <h2>Dernières commandes <span id="a-livrer" class="pastille" hidden></span></h2>
+        <div class="commandes-entete"><h2>Dernières commandes <span id="a-livrer" class="pastille" hidden></span></h2><div><span id="maj-commandes" class="compte-resultats"></span><button id="btn-actualiser-commandes" class="petit" type="button">Actualiser</button></div></div>
+        <div id="stats-commandes" class="stats-commandes" aria-live="polite"></div>
+        <div class="filtres-commandes">
+          <label class="recherche-commande"><span>Recherche</span><input id="commande-recherche" class="champ" type="search" placeholder="Référence, produit ou téléphone"></label>
+          <label><span>Catégorie</span><select id="filtre-categorie" class="champ"><option value="">Toutes</option><option value="Accessoires">Accessoires</option><option value="Streaming">Streaming</option></select></label>
+          <label><span>Paiement</span><select id="filtre-paiement" class="champ"><option value="">Tous</option><option value="livraison">À la livraison</option><option value="mobile_money">Mobile Money</option></select></label>
+          <label><span>État</span><select id="filtre-statut" class="champ"><option value="">Tous</option><option value="a_traiter">À traiter</option><option value="a_payer_livraison">À payer à la livraison</option><option value="en_attente">Mobile Money en attente</option><option value="paye">Payé</option><option value="echec">Échec</option><option value="expire">Expiré</option></select></label>
+        </div>
+        <p id="compte-resultats" class="compte-resultats"></p>
         <div class="defile"><table id="table-commandes"></table></div>
       </section>
     </div>
