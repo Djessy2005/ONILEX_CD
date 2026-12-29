@@ -1,0 +1,33 @@
+.page-recu { background: #f6f7fb; min-height: 100vh; }
+.recu-page { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 48px; }
+.recu-retour { display: inline-block; margin-bottom: 20px; color: var(--violet-fonce); font-weight: 700; text-decoration: none; }
+.recu { padding: clamp(20px, 5vw, 44px); border: 1px solid var(--trait); border-radius: 24px; background: #fff; box-shadow: var(--ombre); }
+.recu-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 18px; padding-bottom: 24px; border-bottom: 1px solid var(--trait); }
+.recu-marque { margin: 0 0 8px; color: var(--violet-fonce); font-weight: 800; letter-spacing: .04em; }
+.recu-entete h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.5rem); }
+.recu-sous-titre { margin: 5px 0 0; color: var(--encre-douce); }
+.recu-statut { padding: 8px 13px; border-radius: 999px; background: #e4f7ed; color: #13734a; font-size: .88rem; font-weight: 800; }
+.recu-infos { margin: 0; }
+.recu-infos > div { display: flex; justify-content: space-between; gap: 18px; padding: 14px 0; border-bottom: 1px solid #eceef5; }
+.recu-infos dt { color: var(--encre-douce); }
+.recu-infos dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.recu-infos .recu-total { margin-top: 6px; border: 0; font-size: 1.2rem; }
+.recu-total dd { color: var(--violet-fonce); font-size: 1.4rem; }
+.recu-suivi { margin-top: 20px; padding: 16px; border-radius: 14px; background: var(--doux); }
+.recu-suivi h2 { margin: 0 0 8px; font-size: 1rem; }
+.recu-suivi a { display: block; color: var(--violet-fonce); overflow-wrap: anywhere; }
+.recu-note { color: var(--encre-douce); font-size: .9rem; }
+.recu-actions { display: grid; gap: 10px; margin-top: 24px; }
+.recu-actions .payer { margin: 0; }
+.recu-lien { justify-self: center; padding: 8px; color: var(--violet-fonce); font-weight: 700; }
+.recu-message { padding: 20px; border-radius: 16px; background: #fff; }
+@media (max-width: 540px) { .recu-infos > div { display: grid; gap: 4px; } .recu-infos dd { text-align: left; } }
+@media print {
+  @page { margin: 16mm; }
+  body.page-recu { background: #fff; font-size: 11pt; }
+  .recu-page { width: 100%; margin: 0; padding: 0; }
+  .recu-retour, .recu-actions { display: none !important; }
+  .recu { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .recu-suivi { background: #fff; border: 1px solid #ddd; }
+  .recu-suivi a { color: #000; }
+}
