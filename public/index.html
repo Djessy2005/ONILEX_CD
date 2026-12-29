@@ -10,9 +10,20 @@
   <link rel="stylesheet" href="css/design-v2.css">
 </head>
 <body>
-  <header class="haut">
-    <a class="marque" href="#" id="marque">Ma boutique</a>
-    <nav class="liens-haut"><a class="lien-haut" href="#produits">Produits</a><a class="lien-haut" href="mon-abonnement.html">Mes commandes</a></nav>
+  <header class="haut" id="accueil">
+    <a class="marque" href="#accueil" id="marque" aria-label="ONILEX CD, accueil">ONILEX CD</a>
+    <nav class="liens-haut nav-principal" aria-label="Navigation principale">
+      <a class="lien-haut" href="#accueil">Accueil</a>
+      <details class="menu-produits">
+        <summary class="lien-haut">Produits</summary>
+        <div id="menu-categories" class="menu-categories"></div>
+      </details>
+      <a class="lien-haut" href="mon-abonnement.html">Mes commandes</a>
+      <a class="lien-haut" href="#contact">Contact</a>
+      <input id="recherche" class="recherche recherche-nav" type="search" placeholder="Rechercher un produit" aria-label="Rechercher un produit">
+    </nav>
+    <button class="bouton-panier" id="ouvrir-panier" type="button">Panier <span id="panier-compteur" aria-live="polite">0</span></button>
+    <a class="lien-haut compte-nav" href="mon-abonnement.html">Mon compte</a>
   </header>
 
   <section class="hero">
@@ -30,29 +41,58 @@
     <p id="bandeau-test" class="bandeau" hidden>Mode test : aucun vrai paiement n’est effectué.</p>
 
     <div class="outils">
-      <nav id="filtres" class="filtres" aria-label="Catégories"></nav>
-      <input id="recherche" class="recherche" type="search" placeholder="Rechercher un produit" aria-label="Rechercher un produit">
+      <nav id="filtres" class="filtres" aria-label="Filtrer les produits"></nav>
     </div>
 
     <div id="catalogue" class="grille" aria-live="polite"></div>
     <p id="aucun" class="aucun" hidden>Aucun produit ne correspond.</p>
   </main>
 
+  <section class="reassurance" aria-label="Informations utiles">
+    <article><span aria-hidden="true">↔</span><strong>Paiement adapté</strong><p>Mobile Money pour le streaming, paiement à la livraison pour les accessoires.</p></article>
+    <article><span aria-hidden="true">✓</span><strong>Suivi de commande</strong><p>Retrouve le statut de tes commandes dans ton espace.</p></article>
+    <article><span aria-hidden="true">✆</span><strong>Une question ?</strong><p>Écris-nous directement sur WhatsApp.</p></article>
+  </section>
+
   <section class="etapes">
     <h2>Comment ça marche</h2>
     <ol>
-      <li><strong>Choisis</strong> ton produit et ton option.</li>
-      <li><strong>Entre</strong> ton numéro Mobile Money pour Streaming, ou ton numéro de contact pour un Accessoire.</li>
-      <li><strong>Paie</strong> l’abonnement Streaming par Mobile Money; règle l’Accessoire à sa livraison.</li>
-      <li><strong>Reçois</strong> ta commande et suis son statut dans « Mes commandes ».</li>
+      <li><strong>Choisis</strong> ton produit et son option.</li>
+      <li><strong>Passe commande</strong> avec ton numéro de contact.</li>
+      <li><strong>Paie</strong> par Mobile Money pour le streaming ou à la livraison pour un accessoire.</li>
     </ol>
   </section>
 
-  <footer class="pied">
-    <span id="marque-pied">Ma boutique</span>
+  <section class="faq" id="faq">
+    <h2>Questions fréquentes</h2>
+    <details><summary>Comment payer ma commande ?</summary><p>Les abonnements streaming se paient par Mobile Money. Les accessoires se paient à l’agent à la livraison.</p></details>
+    <details><summary>Comment confirmer la zone, le délai et les frais de livraison ?</summary><p>Contacte-nous sur WhatsApp avant de commander pour confirmer les modalités de livraison de ton article.</p></details>
+    <details><summary>Comment suivre ma commande ?</summary><p>Ouvre « Mes commandes » avec le numéro de téléphone utilisé lors de la commande.</p></details>
+  </section>
+
+  <footer class="pied" id="contact">
+    <span id="marque-pied">ONILEX CD</span>
     <a id="lien-whatsapp" href="#" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a>
+    <a href="mon-abonnement.html">Mes commandes</a>
+    <a href="#faq">FAQ</a>
   </footer>
 
+  <dialog id="panier" class="panier-dialog" aria-labelledby="panier-titre">
+    <button class="fermer" id="fermer-panier" type="button" aria-label="Fermer le panier">×</button>
+    <h2 id="panier-titre">Mon panier</h2>
+    <p class="aide">Les catégories restent séparées : chaque article crée sa propre commande avec son mode de paiement.</p>
+    <section class="groupe-panier">
+      <h3>Accessoires <span>· paiement à la livraison</span></h3>
+      <div id="panier-accessoires"></div>
+      <p id="panier-total-accessoires" class="total-panier"></p>
+    </section>
+    <section class="groupe-panier">
+      <h3>Streaming <span>· Mobile Money</span></h3>
+      <div id="panier-streaming"></div>
+      <p id="panier-total-streaming" class="total-panier"></p>
+    </section>
+    <p id="panier-vide" class="aide" hidden>Ton panier est vide. Choisis une offre pour ajouter un article.</p>
+  </dialog>
   <!-- Fenêtre de paiement -->
   <dialog id="modale" class="modale" aria-labelledby="m-titre">
     <button class="fermer" id="m-fermer" aria-label="Fermer">×</button>
@@ -93,3 +133,4 @@
   <script src="js/app.js"></script>
 </body>
 </html>
+
