@@ -451,6 +451,7 @@ async function demarrer() {
     const reponse = await fetch("/api/produits");
     const donnees = await reponse.json();
     produits = donnees.produits;
+    window.dispatchEvent(new CustomEvent("onilex:catalogue", { detail: produits }));
     numeroWhatsapp = donnees.whatsapp;
 
     document.title = donnees.boutique;
