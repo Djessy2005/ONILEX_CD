@@ -1,0 +1,21 @@
+.etiquettes-main { width: min(960px, calc(100% - 28px)); margin: 24px auto 60px; }
+.barre-etiquettes { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.barre-etiquettes h1 { margin: 0; }
+.barre-etiquettes p { margin: 5px 0 0; color: var(--encre-douce); }
+.grille-etiquettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 12px; }
+.etiquette { min-width: 0; padding: 14px; border: 1px solid #c9cde3; border-radius: 12px; text-align: center; background: white; break-inside: avoid; }
+.etiquette h2 { margin: 0 0 4px; font-size: 1rem; }
+.etiquette p { margin: 0 0 4px; color: #4d536b; font-size: .9rem; }
+.etiquette svg { width: 100%; max-width: 260px; height: 76px; }
+.erreur { color: #b42336; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #fff !important; }
+  .haut, .barre-etiquettes button, .barre-etiquettes p, .erreur { display: none !important; }
+  .etiquettes-main { width: auto; margin: 0; }
+  .barre-etiquettes { margin: 0 0 6mm; }
+  .barre-etiquettes h1 { font-size: 14pt; }
+  .grille-etiquettes { grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .etiquette { border: 1px solid #777; border-radius: 0; padding: 3mm; }
+  .etiquette svg { height: 17mm; }
+}
