@@ -293,6 +293,7 @@ function ouvrirPaiement(produit, index, panierCle) {
   const panierDialog = document.getElementById("panier");
   if (panierDialog.open) panierDialog.close();
   panierElementActif = elementPanier ? elementPanier.cle : "";
+  document.getElementById("m-recu").hidden = true;
   const offre = produit.offres[index];
   const accessoires = estAccessoire(produit);
   document.getElementById("m-titre").textContent = produit.nom;
@@ -422,6 +423,9 @@ function surveiller(reference, panierCle) {
           ? "Le paiement à la livraison et la remise de ta commande ont été confirmés. Tu peux consulter le suivi ci-dessous."
           : "Suis ta commande, tes accès et le nombre de jours restants sur la page « Mes commandes ».";
         document.getElementById("m-suivi").href = "mon-abonnement.html?c=" + suiviEnCours;
+        const lienRecu = document.getElementById("m-recu");
+        lienRecu.href = "recu.html?c=" + encodeURIComponent(suiviEnCours);
+        lienRecu.hidden = cmd.modePaiement !== "mobile_money";
         const message = paiementLivraison
           ? "Bonjour, le paiement à la livraison a été confirmé pour la commande " + cmd.reference + " : " + cmd.produit + ", " + cmd.option + " (" + cmd.montant + " $)."
           : "Bonjour, j’ai payé la commande " + cmd.reference + " : " + cmd.produit + ", " + cmd.option + " (" + cmd.montant + " $).";
