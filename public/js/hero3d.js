@@ -1,4 +1,4 @@
-// Scène 3D de la page d'accueil : un cadeau qui flotte, entouré de formes colorées.
+// Scène 3D de la page d'accueil : un cadeau qui flotte, entouré des produits du catalogue.
 // Elle réagit à la souris / au doigt. Elle se met en pause quand on ne la voit pas.
 (function () {
   const canvas = document.getElementById("scene3d");
@@ -84,21 +84,93 @@
   ombre.scale.set(4.2, 4.2, 1);
   scene.add(ombre);
 
-  // ---------- Formes qui tournent autour ----------
-  const formes = [
-    { geo: new THREE.SphereGeometry(0.46, 32, 32), couleur: 0xff6b4a, vitesse: 0.42, phase: 0.0, haut: 0.9 },
-    { geo: new THREE.TorusGeometry(0.4, 0.15, 20, 40), couleur: 0x1fbf9f, vitesse: 0.36, phase: 1.1, haut: -0.2 },
-    { geo: new THREE.OctahedronGeometry(0.5), couleur: 0x4cc9f0, vitesse: 0.3, phase: 2.2, haut: 1.5 },
-    { geo: new THREE.IcosahedronGeometry(0.42), couleur: 0xffc233, vitesse: 0.4, phase: 3.3, haut: 0.3 },
-    { geo: new THREE.CylinderGeometry(0.28, 0.28, 0.72, 32), couleur: 0xa38bff, vitesse: 0.33, phase: 4.4, haut: 1.1 },
-    { geo: new THREE.SphereGeometry(0.24, 24, 24), couleur: 0x1fbf9f, vitesse: 0.48, phase: 5.5, haut: -0.7 }
-  ].map(function (f) {
-    const mesh = new THREE.Mesh(f.geo, matiere(f.couleur));
-    scene.add(mesh);
-    f.mesh = mesh;
-    return f;
-  });
+  // ---------- Cartes produits qui orbitent autour du cadeau ----------
+  const cartesProduits = [];
+  function coinArrondi(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
 
+  function dessinerCarteProduit(carte) {
+    const ctx = carte.ctx, p = carte.produit;
+    const streaming = String(p.categorie || "").toLowerCase() === "streaming";
+    const couleur = streaming ? "#5b3df5" : "#159b7c";
+    ctx.clearRect(0, 0, 512, 640);
+    coinArrondi(ctx, 8, 8, 496, 624, 34);
+    ctx.fillStyle = "rgba(14,19,48,.2)"; ctx.fill();
+    ctx.save();
+    coinArrondi(ctx, 8, 8, 496, 624, 34); ctx.clip();
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(8, 8, 496, 624);
+    const fond = ctx.createLinearGradient(20, 20, 480, 350);
+    fond.addColorStop(0, streaming ? "#eeeaff" : "#e2faf3");
+    fond.addColorStop(1, streaming ? "#d8d0ff" : "#c7eee1");
+    ctx.fillStyle = fond; ctx.fillRect(8, 8, 496, 360);
+    if (carte.image && carte.image.complete && carte.image.naturalWidth) {
+      const image = carte.image, ratio = Math.max(456 / image.width, 324 / image.height);
+      const iw = image.width * ratio, ih = image.height * ratio;
+      ctx.save(); coinArrondi(ctx, 28, 28, 456, 320, 22); ctx.clip();
+      ctx.drawImage(image, 28 + (456 - iw) / 2, 28 + (320 - ih) / 2, iw, ih); ctx.restore();
+    } else {
+      ctx.fillStyle = couleur;
+      ctx.beginPath(); ctx.arc(256, 184, 82, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 10; ctx.lineCap = "round";
+      if (streaming) {
+        ctx.beginPath(); ctx.moveTo(238, 142); ctx.lineTo(238, 226); ctx.lineTo(302, 184); ctx.closePath(); ctx.fillStyle = "#fff"; ctx.fill();
+      } else {
+        coinArrondi(ctx, 220, 126, 72, 116, 16); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(244, 226); ctx.lineTo(268, 226); ctx.stroke();
+      }
+    }
+    ctx.fillStyle = couleur; ctx.font = "800 23px Arial, sans-serif";
+    ctx.fillText(String(p.categorie || "Produit").toUpperCase(), 34, 410);
+    ctx.fillStyle = "#0e1330"; ctx.font = "700 35px Arial, sans-serif";
+    const mots = String(p.nom || "Produit").split(/\s+/), lignes = []; let ligne = "";
+    mots.forEach(function (mot) {
+      const candidat = ligne ? ligne + " " + mot : mot;
+      if (ctx.measureText(candidat).width > 440 && ligne) { lignes.push(ligne); ligne = mot; }
+      else ligne = candidat;
+    });
+    if (ligne) lignes.push(ligne);
+    lignes.slice(0, 2).forEach(function (valeur, i) { ctx.fillText(valeur, 34, 456 + i * 42); });
+    const prixMin = Array.isArray(p.offres) && p.offres.length ? Math.min.apply(null, p.offres.map(function (o) { return Number(o.prix) || 0; })) : 0;
+    ctx.fillStyle = couleur; ctx.font = "800 30px Arial, sans-serif";
+    ctx.fillText("À partir de " + prixMin + " $", 34, 574);
+    ctx.restore();
+    carte.texture.needsUpdate = true;
+  }
+
+  function creerCarteProduit(produit, index) {
+    const toileCarte = document.createElement("canvas"); toileCarte.width = 512; toileCarte.height = 640;
+    const texture = new THREE.CanvasTexture(toileCarte);
+    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const materiau = new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.62), materiau);
+    scene.add(mesh);
+    const carte = { produit: produit, index: index, mesh: mesh, ctx: toileCarte.getContext("2d"), texture: texture, image: null };
+    dessinerCarteProduit(carte);
+    const source = String(produit.image || "").trim();
+    if (/^(https?:\/\/|\/|\.\/|data:image\/)/i.test(source)) {
+      const image = new Image();
+      if (/^https?:\/\//i.test(source) && new URL(source, window.location.href).origin !== window.location.origin) image.crossOrigin = "anonymous";
+      image.onload = function () { carte.image = image; dessinerCarteProduit(carte); };
+      image.src = source;
+    }
+    return carte;
+  }
+
+  function chargerProduitsHero(produits) {
+    cartesProduits.forEach(function (carte) { scene.remove(carte.mesh); carte.mesh.geometry.dispose(); carte.mesh.material.map.dispose(); carte.mesh.material.dispose(); });
+    cartesProduits.length = 0;
+    (Array.isArray(produits) ? produits : []).slice(0, 8).forEach(function (produit, index) {
+      cartesProduits.push(creerCarteProduit(produit, index));
+    });
+    dessiner(temps);
+  }
+  window.addEventListener("onilex:catalogue", function (event) { chargerProduitsHero(event.detail); });
   // ---------- Taille et pointeur ----------
   let rayonX = 3.3;
   function ajuster() {
@@ -130,12 +202,15 @@
     cadeau.rotation.y = Math.sin(t * 0.45) * 0.55 + px * 0.6;
     cadeau.rotation.x = 0.22 + py * 0.12;
     cadeau.position.y = Math.sin(t * 0.9) * 0.14;
-    formes.forEach(function (f) {
-      const a = t * f.vitesse + f.phase;
-      f.mesh.position.set(Math.cos(a) * rayonX + px * 0.3, f.haut + Math.sin(t * 0.9 + f.phase) * 0.22, Math.sin(a) * 2.1);
-      f.mesh.rotation.x = t * 0.5 + f.phase;
-      f.mesh.rotation.y = t * 0.7;
+    cartesProduits.forEach(function (carte, index) {
+      const angle = t * 0.24 + index * (Math.PI * 2 / Math.max(cartesProduits.length, 1));
+      carte.mesh.position.set(Math.cos(angle) * rayonX, 0.15 + Math.sin(t * 0.7 + index) * 0.55, Math.sin(angle) * 2.15);
+      carte.mesh.lookAt(camera.position);
+      carte.mesh.rotateZ(Math.sin(t * 0.8 + index) * 0.045);
+      const echelle = 0.72 + (Math.sin(angle) + 1) * 0.12;
+      carte.mesh.scale.set(echelle, echelle, echelle);
     });
+
     renderer.render(scene, camera);
   }
 
@@ -155,3 +230,4 @@
   ajuster();
   relancer();
 })();
+
