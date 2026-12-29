@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Reçu électronique · ONILEX_SHOP</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/design-v2.css">
+  <link rel="stylesheet" href="css/recu.css">
+</head>
+<body class="page-recu">
+  <main class="recu-page">
+    <a class="recu-retour" href="/">← Retour à la boutique</a>
+    <p id="recu-chargement" class="recu-message">Chargement du reçu…</p>
+    <p id="recu-erreur" class="recu-message erreur" role="alert" hidden></p>
+    <article id="recu" class="recu" hidden>
+      <header class="recu-entete">
+        <div>
+          <p id="recu-boutique" class="recu-marque">ONILEX_SHOP</p>
+          <h1>Reçu électronique</h1>
+          <p class="recu-sous-titre">Confirmation de commande numérique</p>
+        </div>
+        <span id="recu-statut" class="recu-statut" role="status"></span>
+      </header>
+      <dl class="recu-infos">
+        <div><dt>Référence de commande</dt><dd id="recu-reference"></dd></div>
+        <div><dt>Date de commande</dt><dd id="recu-date"></dd></div>
+        <div><dt>Service</dt><dd id="recu-produit"></dd></div>
+        <div><dt>Offre</dt><dd id="recu-offre"></dd></div>
+        <div><dt>Mode de paiement</dt><dd id="recu-paiement"></dd></div>
+        <div><dt>Téléphone de commande</dt><dd id="recu-telephone"></dd></div>
+        <div class="recu-total"><dt>Montant</dt><dd id="recu-montant"></dd></div>
+      </dl>
+      <section class="recu-suivi">
+        <h2>Adresse de suivi de la commande</h2>
+        <a id="recu-lien-suivi" href="#"></a>
+      </section>
+      <p class="recu-note">Cette commande concerne un abonnement numérique; aucune adresse de livraison physique n’est nécessaire.</p>
+      <p class="recu-note"><strong>Confidentialité :</strong> le lien de suivi est privé. Garde-le pour toi : il donne accès aux informations de la commande.</p>
+      <footer class="recu-actions">
+        <button id="recu-imprimer" class="payer" type="button">Imprimer / enregistrer en PDF</button>
+        <a id="recu-contact" class="payer lien contour" href="/">Contacter ONILEX_SHOP</a>
+        <a id="recu-commande" class="recu-lien" href="#">Voir le suivi et les accès</a>
+      </footer>
+    </article>
+  </main>
+  <script src="js/recu.js"></script>
+</body>
+</html>
