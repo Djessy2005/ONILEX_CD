@@ -34,56 +34,22 @@
     });
   }
 
-  // ---------- Le cadeau ----------
-  const VIOLET = 0x5b3df5, JAUNE = 0xffc233;
-  const cadeau = new THREE.Group();
-  const violet = matiere(VIOLET), jaune = matiere(JAUNE);
-
-  function boite(l, h, p, mat, y) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), mat);
-    m.position.y = y;
-    cadeau.add(m);
+  // ---------- Logo ONILEX_SHOP au centre ----------
+  const matiereLogo = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+  const logoCentral = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 3.2), matiereLogo);
+  logoCentral.position.y = 0.12;
+  scene.add(logoCentral);
+  function logoTexteSecours() {
+    const secours = document.createElement("canvas"); secours.width = 768; secours.height = 420;
+    const ctx = secours.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 76px Arial, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("ONILEX_SHOP", 384, 240);
+    matiereLogo.map = new THREE.CanvasTexture(secours); matiereLogo.needsUpdate = true;
   }
-  boite(2, 1.4, 2, violet, 0);          // corps
-  boite(2.2, 0.4, 2.2, violet, 0.9);    // couvercle
-  boite(0.38, 1.42, 2.04, jaune, 0);    // ruban (corps, sens 1)
-  boite(2.04, 1.42, 0.38, jaune, 0);    // ruban (corps, sens 2)
-  boite(0.38, 0.42, 2.24, jaune, 0.9);  // ruban (couvercle, sens 1)
-  boite(2.24, 0.42, 0.38, jaune, 0.9);  // ruban (couvercle, sens 2)
-
-  [-1, 1].forEach(function (cote) {     // le nœud
-    const boucle = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.09, 16, 40), jaune);
-    boucle.position.set(cote * 0.34, 1.36, 0);
-    boucle.rotation.y = Math.PI / 2 * 0;
-    boucle.rotation.z = cote * -0.55;
-    boucle.scale.set(1, 1.25, 1);
-    cadeau.add(boucle);
-  });
-  const noeud = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 24), jaune);
-  noeud.position.y = 1.2;
-  cadeau.add(noeud);
-
-  cadeau.rotation.x = 0.22;
-  scene.add(cadeau);
-
-  // ---------- Ombre douce sous le cadeau ----------
-  const toile = document.createElement("canvas");
-  toile.width = toile.height = 128;
-  const c = toile.getContext("2d");
-  const degrade = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-  degrade.addColorStop(0, "rgba(14,19,48,0.28)");
-  degrade.addColorStop(1, "rgba(14,19,48,0)");
-  c.fillStyle = degrade;
-  c.fillRect(0, 0, 128, 128);
-  const ombre = new THREE.Mesh(
-    new THREE.PlaneGeometry(1, 1),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(toile), transparent: true, depthWrite: false })
-  );
-  ombre.rotation.x = -Math.PI / 2;
-  ombre.position.y = -1.42;
-  ombre.scale.set(4.2, 4.2, 1);
-  scene.add(ombre);
-
+  new THREE.TextureLoader().load("/images/onilex-shop-logo.png", function (texture) {
+    if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
+    matiereLogo.map = texture; matiereLogo.needsUpdate = true;
+  }, undefined, logoTexteSecours);
   // ---------- Cartes produits qui orbitent autour du cadeau ----------
   const cartesProduits = [];
   function coinArrondi(ctx, x, y, w, h, r) {
@@ -199,9 +165,9 @@
   function dessiner(t) {
     px += (cibleX - px) * 0.06;
     py += (cibleY - py) * 0.06;
-    cadeau.rotation.y = Math.sin(t * 0.45) * 0.55 + px * 0.6;
-    cadeau.rotation.x = 0.22 + py * 0.12;
-    cadeau.position.y = Math.sin(t * 0.9) * 0.14;
+    logoCentral.rotation.y = Math.sin(t * 0.35) * 0.2 + px * 0.18;
+    logoCentral.rotation.x = py * 0.08;
+    logoCentral.position.y = 0.12 + Math.sin(t * 0.8) * 0.08;
     cartesProduits.forEach(function (carte, index) {
       const angle = t * 0.24 + index * (Math.PI * 2 / Math.max(cartesProduits.length, 1));
       carte.mesh.position.set(Math.cos(angle) * rayonX, 0.15 + Math.sin(t * 0.7 + index) * 0.55, Math.sin(angle) * 2.15);
