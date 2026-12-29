@@ -66,8 +66,10 @@ function creerCarte(a) {
   let badge = el("span", "badge", "");
   const payee = a.statut === "paye";
   let classeCompte = "";
-  if (a.statut === "en_attente") { badge.textContent = "Paiement en attente"; badge.classList.add("attente"); }
+  if (a.statut === "a_payer_livraison") { badge.textContent = "Paiement à la livraison"; badge.classList.add("attente"); }
+  else if (a.statut === "en_attente") { badge.textContent = "Paiement Mobile Money en attente"; badge.classList.add("attente"); }
   else if (!payee) { badge.textContent = "Paiement non abouti"; badge.classList.add("fini"); }
+  else if (a.categorie === "Accessoires" && a.livraisonConfirmee) { badge.textContent = "Livré"; badge.classList.add("actif"); }
   else if (!a.livre) { badge.textContent = "En préparation"; badge.classList.add("attente"); }
   else if (a.finLe && a.expire) { badge.textContent = "Expiré"; badge.classList.add("fini"); classeCompte = "fini"; }
   else if (a.finLe && a.joursRestants <= 3) { badge.textContent = "Expire bientôt"; badge.classList.add("bientot"); classeCompte = "bientot"; }
@@ -124,13 +126,18 @@ function creerCarte(a) {
     l.rel = "noopener";
     return l;
   };
-  if (a.statut === "en_attente") {
+  if (a.statut === "a_payer_livraison") {
+    carte.append(el("p", "message", "Commande enregistrée. Prévois " + a.montant + " $ à remettre à l’agent lors de la livraison."));
+  } else if (a.statut === "en_attente") {
     carte.append(el("p", "message", "Valide la demande de paiement reçue sur ton téléphone. Cette page se met à jour toute seule."));
   } else if (!payee) {
     carte.append(el("p", "message", "Le paiement n’a pas abouti. Tu peux recommencer depuis la boutique."));
     const r = el("a", "payer", "Retourner à la boutique");
     r.href = "/#produits";
     actions.append(r);
+  } else if (a.categorie === "Accessoires" && a.livraisonConfirmee) {
+    carte.append(el("p", "message", "Paiement reçu à la livraison et remise de la commande confirmés."));
+    actions.append(lienWa("Besoin d’aide ?", "contour", "Bonjour, j’ai une question sur ma commande " + a.reference + "."));
   } else if (!a.livre) {
     carte.append(el("p", "message", "Paiement reçu, merci ! Ta commande est en préparation. On te prévient sur WhatsApp dès qu’elle est prête."));
     actions.append(lienWa("Nous écrire sur WhatsApp", "contour", "Bonjour, ma commande " + a.reference + " est-elle prête ?"));
