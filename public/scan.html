@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>Scanner une commande</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/scan.css">
+</head>
+<body class="page-admin">
+  <header class="haut"><a class="marque" href="admin.html">← Administration</a><span id="etat-reseau" class="etat-reseau">Connexion…</span></header>
+  <main class="scan-main">
+    <h1>Vérifier et livrer</h1>
+    <p class="intro">Choisis une commande, scanne le code de son variant, puis confirme la remise au client.</p>
+
+    <section class="scan-card">
+      <label for="commande">Commande payée</label>
+      <select id="commande" class="champ"><option value="">Chargement des commandes…</option></select>
+      <p id="variant-attendu" class="attendu"></p>
+
+      <div class="camera-zone">
+        <div id="reader" hidden></div>
+        <p id="camera-aide">Le scan QR et EAN par caméra demande HTTPS. Tu peux aussi saisir le code ci-dessous.</p>
+      </div>
+      <button id="lancer-camera" class="gros-bouton plein" type="button">Démarrer la caméra</button>
+      <label for="code-saisi" class="espace">Saisie manuelle du code</label>
+      <div class="ligne-saisie"><input id="code-saisi" class="champ" autocomplete="off" inputmode="numeric" placeholder="EAN-8 / EAN-13"><button id="valider-code" class="petit plein" type="button">Vérifier</button></div>
+      <p id="resultat" class="resultat" role="status" aria-live="polite"></p>
+      <button id="confirmer-livraison" class="gros-bouton plein confirmer" type="button" disabled>Confirmer la livraison</button>
+    </section>
+
+    <section class="scan-card file-card">
+      <h2>Synchronisation</h2>
+      <p id="file-info">Aucun scan en attente.</p>
+      <button id="synchroniser" class="bouton-contour" type="button">Synchroniser maintenant</button>
+      <p class="note">Les scans réalisés sans réseau restent sur cet appareil jusqu’à la prochaine connexion.</p>
+    </section>
+  </main>
+  <script src="vendor/html5-qrcode-2.3.9.min.js"></script>
+  <script src="js/scan.js"></script>
+</body>
+</html>
