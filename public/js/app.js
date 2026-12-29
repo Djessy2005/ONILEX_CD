@@ -152,9 +152,20 @@ function arreterVerification() {
 function ouvrirPaiement(produit, index) {
   choix = { produit: produit, index: index };
   const offre = produit.offres[index];
+  const accessoires = String(produit.categorie || "").trim().toLowerCase() === "accessoires";
   document.getElementById("m-titre").textContent = produit.nom;
   document.getElementById("m-resume").textContent = offre.libelle + " : " + offre.prix + " $";
-  boutonPayer.textContent = "Payer " + offre.prix + " $";
+  document.getElementById("m-tel-label").textContent = accessoires ? "Téléphone de contact pour la livraison" : "Numéro Mobile Money";
+  document.getElementById("m-tel").placeholder = accessoires ? "Ex : 0991234567" : "Ex : 0991234567";
+  document.getElementById("m-saisie-aide").textContent = accessoires
+    ? "Tu paieras l’agent à la livraison. Ce numéro sert à te contacter pour remettre la commande."
+    : "Tu recevras une demande de paiement Mobile Money sur ce numéro. Valide-la avec ton code PIN.";
+  document.getElementById("m-attente-titre").textContent = accessoires ? "Commande enregistrée" : "Regarde ton téléphone";
+  document.getElementById("m-attente-aide").textContent = accessoires
+    ? "Le paiement se fera à la livraison. La page se mettra à jour après confirmation de l’agent."
+    : "Une demande Mobile Money vient d’être envoyée. Saisis ton code PIN pour confirmer. Cette fenêtre se met à jour toute seule.";
+  document.querySelector("#m-attente .rond").hidden = accessoires;
+  boutonPayer.textContent = accessoires ? "Commander · payer à la livraison" : "Payer " + offre.prix + " $ par Mobile Money";
   zoneErreur.textContent = "";
   montrer("m-saisie");
   modale.showModal();
@@ -221,8 +232,15 @@ function surveiller(reference) {
       if (cmd.statut === "paye") {
         arreterVerification();
         document.getElementById("m-ref").textContent = cmd.reference;
+        const paiementLivraison = cmd.modePaiement === "livraison";
+        document.getElementById("m-succes-titre").textContent = paiementLivraison ? "Livraison confirmée" : "Paiement confirmé";
+        document.getElementById("m-succes-aide").textContent = paiementLivraison
+          ? "Le paiement à la livraison et la remise de ta commande ont été confirmés. Tu peux consulter le suivi ci-dessous."
+          : "Suis ta commande, tes accès et le nombre de jours restants sur la page « Mes commandes ».";
         document.getElementById("m-suivi").href = "mon-abonnement.html?c=" + suiviEnCours;
-        const message = "Bonjour, j’ai payé la commande " + cmd.reference + " : " + cmd.produit + ", " + cmd.option + " (" + cmd.montant + " $).";
+        const message = paiementLivraison
+          ? "Bonjour, le paiement à la livraison a été confirmé pour la commande " + cmd.reference + " : " + cmd.produit + ", " + cmd.option + " (" + cmd.montant + " $)."
+          : "Bonjour, j’ai payé la commande " + cmd.reference + " : " + cmd.produit + ", " + cmd.option + " (" + cmd.montant + " $).";
         document.getElementById("m-whatsapp").href =
           "https://wa.me/" + numeroWhatsapp + "?text=" + encodeURIComponent(message);
         montrer("m-succes");
