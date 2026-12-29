@@ -1,5 +1,6 @@
 // ---------- État de la page ----------
 let jeton = sessionStorage.getItem("jeton-admin") || "";
+let intervalCommandes = null;
 let produits = [];         // copie modifiable de la liste des produits
 let modifie = false;       // des changements ne sont pas encore enregistrés
 
@@ -19,6 +20,8 @@ async function appel(methode, url, corps) {
 }
 
 function deconnecter() {
+  if (intervalCommandes) clearInterval(intervalCommandes);
+  intervalCommandes = null;
   jeton = "";
   sessionStorage.removeItem("jeton-admin");
   el("editeur").hidden = true;
@@ -64,6 +67,8 @@ async function ouvrirEditeur() {
   message("");
   dessiner();
   chargerCommandes();
+  if (intervalCommandes) clearInterval(intervalCommandes);
+  intervalCommandes = setInterval(chargerCommandes, 30000);
 }
 
 // ---------- Dessin de la liste de produits ----------
@@ -195,7 +200,11 @@ function carteProduit(p, i) {
   const haut = document.createElement("div");
   haut.className = "ligne-haut";
   haut.append(champ(p.nom, "Nom du produit", function (v) { p.nom = v; }, "nom"));
-  const categorie = champ(p.categorie, "Catégorie (ex : Accessoires)", function (v) { p.categorie = v; });
+  const champsCodes = [];
+  const categorie = champ(p.categorie, "Catégorie (ex : Accessoires)", function (v) {
+    p.categorie = v;
+    champsCodes.forEach(function (input) { input.disabled = String(v).trim().toLowerCase() !== "accessoires"; });
+  });
   categorie.setAttribute("list", "liste-categories");
   haut.append(categorie);
 
@@ -208,6 +217,14 @@ function carteProduit(p, i) {
     const ligne = document.createElement("div");
     ligne.className = "offre-admin";
     ligne.append(champ(o.libelle, "Option (ex : 1 mois, Noir, Taille M)", function (v) { o.libelle = v; }));
+
+    const code = champ(o.code || "", "EAN-8 / EAN-13 (Accessoires)", function (v) { o.code = v.replace(/\s/g, ""); });
+    code.setAttribute("inputmode", "numeric");
+    code.setAttribute("maxlength", "13");
+    code.disabled = String(p.categorie || "").trim().toLowerCase() !== "accessoires";
+    code.title = "Réservé aux produits Accessoires. Laisse vide pour générer un EAN interne.";
+    champsCodes.push(code);
+    ligne.append(code);
 
     const zonePrix = document.createElement("div");
     zonePrix.className = "prix-champ";
@@ -260,7 +277,7 @@ function carteProduit(p, i) {
   });
   actions.append(ajouterOption, supprimer);
 
-  champs.append(haut, description, sousTitre("Options, prix et durée en jours (pour le compte à rebours)"), options, actions);
+  champs.append(haut, description, sousTitre("Options, prix, durée et code-barres par variante"), options, actions);
   carte.append(photo, champs);
   return carte;
 }
@@ -273,6 +290,8 @@ el("btn-ajout").addEventListener("click", function () {
   const champs = document.querySelectorAll(".produit .nom");
   champs[champs.length - 1].focus();
 });
+
+// Un nouveau produit peut déjà être ouvert dans l'outil de préparation d'étiquettes.
 
 // ---------- Enregistrement ----------
 el("btn-enregistrer").addEventListener("click", async function () {
@@ -296,11 +315,54 @@ window.addEventListener("beforeunload", function (e) {
 });
 
 // ---------- Dernières commandes ----------
-const NOMS_STATUTS = { en_attente: "En attente", paye: "Payé", echec: "Échec", expire: "Expiré" };
+const NOMS_STATUTS = { en_attente: "Mobile Money en attente", a_payer_livraison: "À payer à la livraison", paye: "Payé", echec: "Échec", expire: "Expiré" };
 let commandesAdmin = [];
 
 function joursRestants(finLe) {
   return Math.floor((finLe - Date.now()) / 86400000);   // la date de fin est comprise
+}
+
+function commandeAtraiter(c) {
+  if (c.categorie === "Accessoires") return c.statut === "a_payer_livraison" || (c.statut === "paye" && !c.livraisonConfirmee);
+  return c.statut === "paye" && !c.livre;
+}
+
+function mettreAJourStatsCommandes() {
+  const access = commandesAdmin.filter(c => c.categorie === "Accessoires" && commandeAtraiter(c)).length;
+  const streaming = commandesAdmin.filter(c => c.categorie !== "Accessoires" && commandeAtraiter(c)).length;
+  const cartes = [
+    [commandesAdmin.length, "Commandes récentes"],
+    [commandesAdmin.filter(commandeAtraiter).length, "À traiter"],
+    [access, "Accessoires à régler / livrer"],
+    [streaming, "Streaming à livrer"]
+  ];
+  const zone = el("stats-commandes");
+  zone.replaceChildren();
+  cartes.forEach(function (valeurs) {
+    const carte = document.createElement("div"); carte.className = "stat-commande";
+    const nombre = document.createElement("strong"); nombre.textContent = valeurs[0];
+    const titre = document.createElement("span"); titre.textContent = valeurs[1];
+    carte.append(nombre, titre); zone.append(carte);
+  });
+}
+
+function appliquerFiltresCommandes() {
+  const recherche = el("commande-recherche").value.trim().toLocaleLowerCase("fr");
+  const categorie = el("filtre-categorie").value;
+  const paiement = el("filtre-paiement").value;
+  const statut = el("filtre-statut").value;
+  const lignes = Array.from(el("table-commandes").querySelectorAll("tr[data-reference]"));
+  let visibles = 0;
+  lignes.forEach(function (ligne) {
+    const commande = commandesAdmin.find(c => c.reference === ligne.dataset.reference);
+    const correspond = (!categorie || ligne.dataset.categorie === categorie) &&
+      (!paiement || ligne.dataset.paiement === paiement) &&
+      (!statut || (statut === "a_traiter" ? commande && commandeAtraiter(commande) : ligne.dataset.statut === statut)) &&
+      (!recherche || ligne.textContent.toLocaleLowerCase("fr").includes(recherche));
+    ligne.hidden = !correspond;
+    if (correspond) visibles++;
+  });
+  el("compte-resultats").textContent = `${visibles} commande(s) affichée(s) sur ${lignes.length}.`;
 }
 
 async function chargerCommandes() {
@@ -310,27 +372,35 @@ async function chargerCommandes() {
   try {
     const donnees = await appel("GET", "/api/admin/commandes");
     commandesAdmin = donnees.commandes;
-    const aLivrer = commandesAdmin.filter(function (c) { return c.statut === "paye" && !c.livre; }).length;
+    el("maj-commandes").textContent = "Mis à jour à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    const aLivrer = commandesAdmin.filter(function (c) {
+      return c.categorie === "Accessoires" ? c.statut === "a_payer_livraison" || (c.statut === "paye" && !c.livraisonConfirmee) : c.statut === "paye" && !c.livre;
+    }).length;
     el("a-livrer").hidden = aLivrer === 0;
     el("a-livrer").textContent = aLivrer + " à livrer";
+    mettreAJourStatsCommandes();
 
     if (commandesAdmin.length === 0) {
-      const p = document.createElement("p");
-      p.className = "vide";
-      p.textContent = "Aucune commande pour le moment.";
-      table.replaceWith(p);
+      table.innerHTML = "";
+      const ligneVide = table.insertRow();
+      const cellule = ligneVide.insertCell(); cellule.colSpan = 10; cellule.textContent = "Aucune commande pour le moment.";
+      el("compte-resultats").textContent = "0 commande.";
       return;
     }
     const entete = table.insertRow();
-    ["Date", "Référence", "Produit", "Option", "Montant", "Téléphone", "Statut", "Reste", ""].forEach(function (t) {
+    ["Date", "Référence", "Produit", "Option", "Montant", "Paiement", "Téléphone", "Statut", "Reste", ""].forEach(function (t) {
       const th = document.createElement("th");
       th.textContent = t;
       entete.append(th);
     });
     commandesAdmin.forEach(function (c) {
       const l = table.insertRow();
+      l.dataset.reference = c.reference;
+      l.dataset.categorie = c.categorie || "";
+      l.dataset.paiement = c.modePaiement || "mobile_money";
+      l.dataset.statut = c.statut;
       const date = new Date(c.creeLe).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-      [date, c.reference, c.produit, c.option, c.montant + " $", "+" + c.telephone].forEach(function (t) {
+      [date, c.reference, c.produit, c.option, c.montant + " $", c.modePaiement === "livraison" ? "À la livraison" : "Mobile Money", "+" + c.telephone].forEach(function (t) {
         l.insertCell().textContent = t;
       });
       const st = l.insertCell();
@@ -338,7 +408,9 @@ async function chargerCommandes() {
       st.className = c.statut;
 
       const reste = l.insertCell();
-      if (c.statut !== "paye") reste.textContent = "";
+      if (c.statut === "a_payer_livraison") { reste.textContent = "À payer à la remise"; reste.className = "a-livrer-txt"; }
+      else if (c.statut !== "paye") reste.textContent = "";
+      else if (c.livraisonConfirmee) { reste.textContent = "Livraison confirmée par scan"; reste.className = "paye"; }
       else if (!c.livre) { reste.textContent = "À livrer"; reste.className = "a-livrer-txt"; }
       else if (c.finLe) {
         const j = joursRestants(c.finLe);
@@ -348,7 +420,17 @@ async function chargerCommandes() {
       } else reste.textContent = "Livré";
 
       const action = l.insertCell();
-      if (c.statut === "paye") {
+      if (c.categorie === "Accessoires" && (c.statut === "a_payer_livraison" || c.statut === "paye")) {
+        if (c.livraisonConfirmee) {
+          action.textContent = "Scan confirmé";
+        } else {
+          const b = document.createElement("button");
+          b.className = "petit plein";
+          b.textContent = "Scanner / livrer";
+          b.addEventListener("click", function () { location.href = "scan.html?reference=" + encodeURIComponent(c.reference); });
+          action.append(b);
+        }
+      } else if (c.statut === "paye") {
         const b = document.createElement("button");
         b.className = "petit" + (c.livre ? "" : " plein");
         b.textContent = c.livre ? "Modifier" : "Livrer";
@@ -356,14 +438,25 @@ async function chargerCommandes() {
         action.append(b);
       }
     });
+    appliquerFiltresCommandes();
   } catch (e) { /* ignoré */ }
 }
+
+["commande-recherche", "filtre-categorie", "filtre-paiement", "filtre-statut"].forEach(function (id) {
+  el(id).addEventListener("input", appliquerFiltresCommandes);
+  el(id).addEventListener("change", appliquerFiltresCommandes);
+});
+el("btn-actualiser-commandes").addEventListener("click", chargerCommandes);
 
 // ---------- Livrer une commande ----------
 const dlg = el("livraison");
 let commandeEnCours = null;
 
 function ouvrirLivraison(c) {
+  if (c.categorie === "Accessoires") {
+    location.href = "scan.html?reference=" + encodeURIComponent(c.reference);
+    return;
+  }
   commandeEnCours = c;
   el("l-titre").textContent = c.livre ? "Modifier la livraison" : "Livrer la commande";
   el("l-resume").textContent = c.produit + ", " + c.option + " • +" + c.telephone + " • " + c.reference;
