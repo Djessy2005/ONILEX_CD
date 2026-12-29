@@ -20,6 +20,91 @@ const ICONE_COLIS =
   '<path d="M6 15 24 6l18 9v20L24 44 6 35z"/><path d="M6 15l18 9 18-9M24 24v20"/></svg>';
 
 // ---------- 2. Fabriquer une carte de produit ----------
+function estAccessoire(produit) {
+  return String(produit.categorie || '').trim().toLowerCase() === 'accessoires';
+}
+
+function libellePaiement(produit) {
+  return estAccessoire(produit) ? 'Paiement à la livraison' : 'Paiement Mobile Money';
+}
+let panier = lirePanier();
+let commandeStreamingEnCours = panier.some(function (item) { return item.enCours === true && Boolean(item.reference); });
+let panierElementActif = "";
+
+function lirePanier() {
+  try {
+    const valeur = JSON.parse(localStorage.getItem("onilex-panier") || "[]");
+    return Array.isArray(valeur) ? valeur.filter(function (item) { return item && item.cle && item.produitId; }) : [];
+  } catch (e) { return []; }
+}
+
+function enregistrerPanier() {
+  try { localStorage.setItem("onilex-panier", JSON.stringify(panier)); } catch (e) { /* le panier reste utilisable pendant cette visite */ }
+  afficherPanier();
+}
+
+function ajouterAuPanier(produit, index) {
+  panier.push({ cle: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), produitId: produit.id, offre: index, enCours: false });
+  enregistrerPanier();
+  const bouton = document.getElementById("ouvrir-panier");
+  bouton.classList.add("panier-ajoute");
+  setTimeout(function () { bouton.classList.remove("panier-ajoute"); }, 600);
+}
+
+function retirerDuPanier(cle) {
+  panier = panier.filter(function (item) { return item.cle !== cle; });
+  enregistrerPanier();
+}
+
+function afficherPanier() {
+  const accessoires = document.getElementById("panier-accessoires");
+  const streaming = document.getElementById("panier-streaming");
+  if (!accessoires || !streaming) return;
+  accessoires.innerHTML = "";
+  streaming.innerHTML = "";
+  let totalAccessoires = 0;
+  let totalStreaming = 0;
+  let lignesAccessoires = 0;
+  let lignesStreaming = 0;
+  panier.forEach(function (item) {
+    const produit = produits.find(function (p) { return String(p.id) === String(item.produitId); });
+    const offre = produit && produit.offres[item.offre];
+    if (!produit || !offre) return;
+    const physique = estAccessoire(produit);
+    const destination = physique ? accessoires : streaming;
+    const ligne = document.createElement("div");
+    ligne.className = "ligne-panier";
+    const detail = document.createElement("div");
+    detail.className = "ligne-panier-detail";
+    const nom = document.createElement("strong");
+    nom.textContent = produit.nom + " · " + offre.libelle;
+    const prix = document.createElement("span");
+    prix.textContent = offre.prix + " $";
+    detail.append(nom, prix);
+    const actions = document.createElement("div");
+    actions.className = "ligne-panier-actions";
+    const commander = document.createElement("button");
+    commander.type = "button";
+    commander.className = "petit-panier plein";
+    commander.textContent = item.enCours ? "Paiement en cours…" : "Commander";
+    commander.disabled = Boolean(item.enCours || commandeStreamingEnCours);
+    commander.addEventListener("click", function () { ouvrirPaiement(produit, item.offre, item.cle); });
+    const supprimer = document.createElement("button");
+    supprimer.type = "button";
+    supprimer.className = "petit-panier";
+    supprimer.textContent = "Retirer";
+    supprimer.addEventListener("click", function () { retirerDuPanier(item.cle); });
+    actions.append(commander, supprimer);
+    ligne.append(detail, actions);
+    destination.append(ligne);
+    if (physique) { totalAccessoires += Number(offre.prix) || 0; lignesAccessoires++; }
+    else { totalStreaming += Number(offre.prix) || 0; lignesStreaming++; }
+  });
+  document.getElementById("panier-compteur").textContent = String(panier.length);
+  document.getElementById("panier-vide").hidden = panier.length > 0;
+  document.getElementById("panier-total-accessoires").textContent = lignesAccessoires ? "Sous-total : " + totalAccessoires + " $" : "Aucun accessoire";
+  document.getElementById("panier-total-streaming").textContent = lignesStreaming ? "Sous-total : " + totalStreaming + " $" : "Aucun abonnement";
+}
 function creerCarte(produit, position) {
   const carte = document.createElement("article");
   carte.className = "carte";
@@ -66,11 +151,26 @@ function creerCarte(produit, position) {
     petit.textContent = offre.libelle;
     const prix = document.createElement("strong");
     prix.textContent = offre.prix + " $";
-    bouton.append(petit, prix);
-    bouton.addEventListener("click", function () { ouvrirPaiement(produit, index); });
+    const paiement = document.createElement("span");
+    paiement.className = "methode-paiement";
+    paiement.textContent = libellePaiement(produit);
+    const action = document.createElement("span");
+    action.className = "action-panier-option";
+    action.textContent = "Ajouter au panier";
+    bouton.append(petit, prix, paiement, action);
+    bouton.addEventListener("click", function () { ajouterAuPanier(produit, index); });
     options.append(bouton);
   });
   carte.append(options);
+
+  const lienWhatsApp = document.createElement("a");
+  lienWhatsApp.className = "wa-produit";
+  lienWhatsApp.target = "_blank";
+  lienWhatsApp.rel = "noopener";
+  const offresTexte = produit.offres.map(function (offre) { return offre.libelle + " : " + offre.prix + " $"; }).join(" / ");
+  lienWhatsApp.href = "https://wa.me/" + numeroWhatsapp + "?text=" + encodeURIComponent("Bonjour, je souhaite des informations sur " + produit.nom + " (" + offresTexte + ").");
+  lienWhatsApp.textContent = "Commander via WhatsApp";
+  carte.append(lienWhatsApp);
 
   // Inclinaison 3D qui suit la souris (pas au toucher, pour ne pas gêner le défilement)
   carte.addEventListener("pointermove", function (e) {
@@ -103,27 +203,50 @@ function afficher() {
   document.getElementById("aucun").hidden = visibles.length > 0;
 }
 
-function construireFiltres() {
-  const barre = document.getElementById("filtres");
-  barre.innerHTML = "";
-  const categories = ["tous"];
-  produits.forEach(function (p) { if (!categories.includes(p.categorie)) categories.push(p.categorie); });
-  barre.hidden = categories.length < 3;   // inutile s'il n'y a qu'une seule catégorie
-
-  categories.forEach(function (cat) {
-    const bouton = document.createElement("button");
-    bouton.className = "filtre" + (cat === categorieActive ? " actif" : "");
-    bouton.textContent = cat === "tous" ? "Tout" : cat;
-    bouton.addEventListener("click", function () {
-      categorieActive = cat;
-      barre.querySelectorAll(".filtre").forEach(function (b) { b.classList.remove("actif"); });
-      bouton.classList.add("actif");
-      afficher();
-    });
-    barre.append(bouton);
+function choisirCategorie(cat) {
+  categorieActive = cat;
+  document.querySelectorAll(".filtre, .categorie-menu-bouton").forEach(function (bouton) {
+    const actif = bouton.dataset.categorie === cat;
+    bouton.classList.toggle("actif", actif);
+    if (bouton.matches("button")) bouton.setAttribute("aria-pressed", String(actif));
   });
+  afficher();
 }
 
+function construireFiltres() {
+  const barre = document.getElementById("filtres");
+  const menu = document.getElementById("menu-categories");
+  barre.innerHTML = "";
+  menu.innerHTML = "";
+  const categories = ["tous"];
+  produits.forEach(function (p) { if (!categories.includes(p.categorie)) categories.push(p.categorie); });
+  barre.hidden = categories.length < 3;
+
+  categories.forEach(function (cat) {
+    const libelle = cat === "tous" ? "Tout" : cat;
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "filtre" + (cat === categorieActive ? " actif" : "");
+    bouton.dataset.categorie = cat;
+    bouton.setAttribute("aria-pressed", String(cat === categorieActive));
+    bouton.textContent = libelle;
+    bouton.addEventListener("click", function () { choisirCategorie(cat); });
+    barre.append(bouton);
+
+    const lien = document.createElement("button");
+    lien.type = "button";
+    lien.className = "categorie-menu-bouton" + (cat === categorieActive ? " actif" : "");
+    lien.dataset.categorie = cat;
+    lien.setAttribute("aria-pressed", String(cat === categorieActive));
+    lien.textContent = libelle;
+    lien.addEventListener("click", function () {
+      choisirCategorie(cat);
+      document.querySelector(".menu-produits").open = false;
+      document.getElementById("produits").scrollIntoView({ behavior: "smooth" });
+    });
+    menu.append(lien);
+  });
+}
 document.getElementById("recherche").addEventListener("input", function (e) {
   texteRecherche = e.target.value;
   afficher();
@@ -149,10 +272,14 @@ function arreterVerification() {
   minuteur = null;
 }
 
-function ouvrirPaiement(produit, index) {
+function ouvrirPaiement(produit, index, panierCle) {
   choix = { produit: produit, index: index };
+  const elementPanier = panierCle ? panier.find(function (item) { return item.cle === panierCle; }) : null;
+  const panierDialog = document.getElementById("panier");
+  if (panierDialog.open) panierDialog.close();
+  panierElementActif = elementPanier ? elementPanier.cle : "";
   const offre = produit.offres[index];
-  const accessoires = String(produit.categorie || "").trim().toLowerCase() === "accessoires";
+  const accessoires = estAccessoire(produit);
   document.getElementById("m-titre").textContent = produit.nom;
   document.getElementById("m-resume").textContent = offre.libelle + " : " + offre.prix + " $";
   document.getElementById("m-tel-label").textContent = accessoires ? "Téléphone de contact pour la livraison" : "Numéro Mobile Money";
@@ -173,12 +300,20 @@ function ouvrirPaiement(produit, index) {
 }
 
 function fermerPaiement() {
+  if (commandeStreamingEnCours) return;
   arreterVerification();
   modale.close();
 }
 document.getElementById("m-fermer").addEventListener("click", fermerPaiement);
+modale.addEventListener("cancel", function (event) { if (commandeStreamingEnCours) event.preventDefault(); });
 modale.addEventListener("close", arreterVerification);
 document.getElementById("m-retour").addEventListener("click", function () { montrer("m-saisie"); });
+
+document.getElementById("ouvrir-panier").addEventListener("click", function () {
+  afficherPanier();
+  document.getElementById("panier").showModal();
+});
+document.getElementById("fermer-panier").addEventListener("click", function () { document.getElementById("panier").close(); });
 
 boutonPayer.addEventListener("click", async function () {
   zoneErreur.textContent = "";
@@ -200,15 +335,34 @@ boutonPayer.addEventListener("click", async function () {
     }
     suiviEnCours = donnees.suivi;
     memoriserCommande(donnees.suivi);
+    const accessoires = estAccessoire(choix.produit);
+    if (accessoires) {
+      if (panierElementActif) retirerDuPanier(panierElementActif);
+      panierElementActif = "";
+      document.getElementById("m-ref").textContent = donnees.reference;
+      document.getElementById("m-succes-titre").textContent = "Commande enregistrée";
+      document.getElementById("m-succes-aide").textContent = "Le paiement de cet accessoire se fera à la livraison. Tu peux poursuivre avec un autre article dans le panier.";
+      document.getElementById("m-suivi").href = "mon-abonnement.html?c=" + donnees.suivi;
+      document.getElementById("m-whatsapp").href = "https://wa.me/" + numeroWhatsapp + "?text=" + encodeURIComponent("Bonjour, je viens de commander " + choix.produit.nom + " · " + choix.produit.offres[choix.index].libelle + ". Référence : " + donnees.reference + ".");
+      montrer("m-succes");
+      return;
+    }
+    const item = panier.find(function (entree) { return entree.cle === panierElementActif; });
+    commandeStreamingEnCours = true;
+    if (item) {
+      item.enCours = true;
+      item.reference = donnees.reference;
+      item.suivi = donnees.suivi;
+      enregistrerPanier();
+    }
     montrer("m-attente");
-    surveiller(donnees.reference);
+    surveiller(donnees.reference, panierElementActif);
   } catch (e) {
     zoneErreur.textContent = "Impossible de joindre le serveur. Vérifie ta connexion.";
   } finally {
     boutonPayer.disabled = false;
   }
 });
-
 // Garde la commande sur cet appareil pour la retrouver dans « Mes commandes »
 function memoriserCommande(suivi) {
   try {
@@ -223,7 +377,21 @@ function afficherEchec(message) {
   montrer("m-echec");
 }
 
-function surveiller(reference) {
+function terminerCommandeStreaming(cle, payee) {
+  commandeStreamingEnCours = false;
+  if (!cle) { afficherPanier(); return; }
+  const item = panier.find(function (entree) { return entree.cle === cle; });
+  if (!item) { afficherPanier(); return; }
+  if (payee) {
+    panier = panier.filter(function (entree) { return entree.cle !== cle; });
+  } else {
+    item.enCours = false;
+    delete item.reference;
+    delete item.suivi;
+  }
+  enregistrerPanier();
+}
+function surveiller(reference, panierCle) {
   arreterVerification();
   minuteur = setInterval(async function () {
     try {
@@ -231,6 +399,7 @@ function surveiller(reference) {
       const cmd = await reponse.json();
       if (cmd.statut === "paye") {
         arreterVerification();
+        terminerCommandeStreaming(panierCle, true);
         document.getElementById("m-ref").textContent = cmd.reference;
         const paiementLivraison = cmd.modePaiement === "livraison";
         document.getElementById("m-succes-titre").textContent = paiementLivraison ? "Livraison confirmée" : "Paiement confirmé";
@@ -243,9 +412,12 @@ function surveiller(reference) {
           : "Bonjour, j’ai payé la commande " + cmd.reference + " : " + cmd.produit + ", " + cmd.option + " (" + cmd.montant + " $).";
         document.getElementById("m-whatsapp").href =
           "https://wa.me/" + numeroWhatsapp + "?text=" + encodeURIComponent(message);
+        if (!modale.open) modale.showModal();
         montrer("m-succes");
       } else if (cmd.statut === "echec" || cmd.statut === "expire") {
         arreterVerification();
+        terminerCommandeStreaming(panierCle, false);
+        if (!modale.open) modale.showModal();
         afficherEchec(cmd.statut === "expire"
           ? "Aucune confirmation reçue. Si tu as été débité, contacte-nous avec ta référence : " + cmd.reference
           : cmd.message);
@@ -271,8 +443,19 @@ async function demarrer() {
     produits.forEach(function (p) { if (!categoriesConnues.includes(p.categorie)) categoriesConnues.push(p.categorie); });
     construireFiltres();
     afficher();
+    afficherPanier();
+    const enCours = panier.find(function (item) { return item.enCours && item.reference && item.suivi; });
+    if (enCours) {
+      suiviEnCours = enCours.suivi;
+      document.getElementById("m-attente-titre").textContent = "Vérification du paiement";
+      document.getElementById("m-attente-aide").textContent = "La commande streaming est encore en cours de confirmation.";
+      montrer("m-attente");
+      modale.showModal();
+      surveiller(enCours.reference, enCours.cle);
+    }
   } catch (e) {
     conteneur.textContent = "Le serveur ne répond pas. Lance-le avec : node server.js";
   }
 }
 demarrer();
+
