@@ -27,6 +27,20 @@ const DEVISE = "USD";
 const NOM_BOUTIQUE = process.env.NOM_BOUTIQUE || "Ma boutique";
 const MOT_DE_PASSE_ADMIN = process.env.ADMIN_PASSWORD || "";
 
+function genererCodeInterne(codesDejaPris) {
+  let code;
+  do {
+    const base = "20" + Array.from(crypto.randomBytes(10)).map(function (n) { return String(n % 10); }).join("");
+    let somme = 0;
+    for (let i = 0; i < base.length; i++) somme += Number(base[i]) * (i % 2 ? 3 : 1);
+    code = base + String((10 - somme % 10) % 10);
+  } while (codesDejaPris.has(code));
+  return code;
+}
+function estAccessoire(produit) {
+  return String(produit && produit.categorie || "").trim().toLowerCase() === "accessoires";
+}
+
 // Adresses de l'API FlexPay (relevées dans une bibliothèque open source ; vérifie-les
 // avec la documentation que FlexPay te donne une fois ton compte validé).
 const URL_PAIEMENT = MODE === "live"
@@ -52,17 +66,65 @@ fs.mkdirSync(DOSSIER_IMAGES, { recursive: true });
 let produits = JSON.parse(fs.readFileSync(FICHIER_PRODUITS, "utf8")).map(function (p) {
   p.offres = p.offres.map(function (o) { const offre = { libelle: o.libelle || o.duree, prix: o.prix };
     if (o.jours) offre.jours = o.jours;
+    if (estAccessoire(p) && o.code) offre.code = String(o.code).trim().toUpperCase();
     return offre; });
   return p;
 });
+
+// Chaque variante garde un code EAN stable (EAN fourni ou EAN interne généré).
+const codesVariantes = new Set();
+let produitsModifiesAuDemarrage = false;
+produits.forEach(function (p) {
+  p.offres.forEach(function (o) {
+    if (!estAccessoire(p) && o.code) {
+      delete o.code;
+      produitsModifiesAuDemarrage = true;
+    } else if (estAccessoire(p) && !o.code) {
+      const code = genererCodeInterne(codesVariantes);
+      o.code = code;
+      produitsModifiesAuDemarrage = true;
+    }
+    if (estAccessoire(p)) {
+      if (codesVariantes.has(o.code)) throw new Error("Code de variante en double : " + o.code);
+      codesVariantes.add(o.code);
+    }
+  });
+});
+if (produitsModifiesAuDemarrage) fs.writeFileSync(FICHIER_PRODUITS, JSON.stringify(produits, null, 2));
 
 // Les commandes sont gardées en mémoire et sauvegardées dans commandes.json
 const commandes = new Map();
 if (fs.existsSync(FICHIER_COMMANDES)) {
   JSON.parse(fs.readFileSync(FICHIER_COMMANDES, "utf8")).forEach(function (c) { commandes.set(c.reference, c); });
 }
+let commandesModifieesAuDemarrage = false;
+commandes.forEach(function (c) {
+  const p = produits.find(function (item) { return item.nom === c.produit; });
+  if (p && c.categorie !== p.categorie) { c.categorie = p.categorie; commandesModifieesAuDemarrage = true; }
+  if (!c.modePaiement) { c.modePaiement = "mobile_money"; commandesModifieesAuDemarrage = true; }
+  if (!estAccessoire(p)) {
+    if (c.codeVariante) { delete c.codeVariante; commandesModifieesAuDemarrage = true; }
+    return;
+  }
+  if (c.codeVariante) return;
+  const o = p.offres.find(function (item) { return item.libelle === (c.option || c.duree); });
+  if (o) { c.codeVariante = o.code; commandesModifieesAuDemarrage = true; }
+});
 function sauvegarder() {
   fs.writeFileSync(FICHIER_COMMANDES, JSON.stringify(Array.from(commandes.values()), null, 2));
+}
+if (commandesModifieesAuDemarrage) sauvegarder();
+
+// Journal idempotent des scans reçus (utile quand un agent renvoie sa file hors-ligne).
+const FICHIER_SCANS = path.join(__dirname, "scans.json");
+const scansTraites = new Map();
+if (fs.existsSync(FICHIER_SCANS)) {
+  JSON.parse(fs.readFileSync(FICHIER_SCANS, "utf8")).forEach(function (s) { scansTraites.set(s.id, s.resultat); });
+}
+function sauvegarderScans() {
+  fs.writeFileSync(FICHIER_SCANS, JSON.stringify(Array.from(scansTraites, function (entree) {
+    return { id: entree[0], resultat: entree[1] };
+  }), null, 2));
 }
 
 // ---------- 3. Outils ----------
@@ -125,6 +187,15 @@ function validerProduits(liste) {
   let prochainId = produits.reduce(function (max, p) { return Math.max(max, p.id); }, 0) + 1;
   const resultat = [];
   const ids = new Set();
+  const codes = new Set();
+  function estEANValide(code) {
+    if (!/^\d{8}$|^\d{13}$/.test(code)) return false;
+    const chiffres = code.split("").map(Number);
+    const controle = chiffres.pop();
+    let somme = 0;
+    chiffres.reverse().forEach(function (n, i) { somme += n * (i % 2 === 0 ? 3 : 1); });
+    return (10 - somme % 10) % 10 === controle;
+  }
   for (const p of liste) {
     const nom = String(p.nom || "").trim();
     const type = String(p.type || "").trim();
@@ -144,9 +215,17 @@ function validerProduits(liste) {
     for (const o of p.offres) {
       const libelle = String(o.libelle || "").trim();
       const prix = Math.round(Number(o.prix) * 100) / 100;
+      let code = String(o.code || "").trim().toUpperCase();
       if (!libelle || libelle.length > 30) return { erreur: "Option invalide pour « " + nom + " » (30 lettres maximum)." };
       if (!(prix > 0 && prix <= 5000)) return { erreur: "Prix invalide pour « " + nom + " » (entre 0,01 et 5000 $)." };
       const offre = { libelle: libelle, prix: prix };
+      if (categorie.toLowerCase() === "accessoires") {
+        if (!code) code = genererCodeInterne(codes);
+        if (!estEANValide(code)) return { erreur: "Code invalide pour « " + nom + " / " + libelle + " ». Utilise un code EAN-8 ou EAN-13 valide." };
+        if (codes.has(code)) return { erreur: "Chaque option Accessoires doit avoir un code unique : " + code + "." };
+        codes.add(code);
+        offre.code = code;
+      }
       if (o.jours !== undefined && o.jours !== null && String(o.jours).trim() !== "") {
         const jours = Math.round(Number(o.jours));
         if (!(jours >= 1 && jours <= 3650)) return { erreur: "Nombre de jours invalide pour « " + nom + " » (de 1 à 3650)." };
@@ -257,6 +336,8 @@ function vueAbonnement(cmd) {
   const vue = {
     reference: cmd.reference, produit: cmd.produit, option: cmd.option || cmd.duree,
     montant: cmd.montant, statut: cmd.statut, creeLe: cmd.creeLe,
+    categorie: cmd.categorie || "", modePaiement: cmd.modePaiement || "mobile_money",
+    livraisonConfirmee: !!cmd.livraisonConfirmee,
     livre: !!cmd.livre && paye, debutLe: cmd.debutLe || null, finLe: cmd.finLe || null
   };
   if (vue.livre && cmd.finLe) {
@@ -275,10 +356,48 @@ function vueAbonnement(cmd) {
 function vueAdminCommande(c) {
   return {
     reference: c.reference, produit: c.produit, option: c.option || c.duree, montant: c.montant,
-    telephone: c.telephone, statut: c.statut, creeLe: c.creeLe,
+    telephone: c.telephone, statut: c.statut, creeLe: c.creeLe, categorie: c.categorie || "",
+    modePaiement: c.modePaiement || "mobile_money",
     jours: c.jours || null, livre: !!c.livre, finLe: c.finLe || null, acces: c.acces || {},
-    suivi: c.suivi
+    suivi: c.suivi, codeVariante: c.codeVariante || null,
+    articleVerifie: !!c.articleVerifie, livraisonConfirmee: !!c.livraisonConfirmee
   };
+}
+
+function traiterScan(evenement) {
+  const ancien = scansTraites.get(evenement.id);
+  if (ancien) return ancien;
+  let resultat;
+  const cmd = commandes.get(String(evenement.reference || "").toUpperCase());
+  if (!cmd) resultat = { id: evenement.id, ok: false, erreur: "Commande introuvable." };
+  else if (!estAccessoire({ categorie: cmd.categorie })) resultat = { id: evenement.id, ok: false, erreur: "Le scan de livraison est réservé aux commandes Accessoires." };
+  else if (evenement.action === "verifier" && !["paye", "a_payer_livraison"].includes(cmd.statut)) resultat = { id: evenement.id, ok: false, erreur: "La commande n'est pas payable ou livrable." };
+  else if (evenement.action === "livrer" && cmd.modePaiement !== "livraison" && cmd.statut !== "paye") resultat = { id: evenement.id, ok: false, erreur: "La commande doit être payée avant la livraison." };
+  else if (evenement.action === "verifier") {
+    if (!cmd.codeVariante || String(evenement.code || "").trim().toUpperCase() !== cmd.codeVariante) {
+      resultat = { id: evenement.id, ok: false, erreur: "Le code ne correspond pas au variant de cette commande." };
+    } else {
+      cmd.articleVerifie = true;
+      cmd.articleVerifieLe = Number(evenement.date) || Date.now();
+      sauvegarder();
+      resultat = { id: evenement.id, ok: true, action: "verifier", reference: cmd.reference };
+    }
+  } else if (evenement.action === "livrer") {
+    if (!cmd.articleVerifie) resultat = { id: evenement.id, ok: false, erreur: "Scanne d'abord le code du variant commandé." };
+    else {
+      if (cmd.modePaiement === "livraison") {
+        cmd.statut = "paye";
+        cmd.message = "Paiement à la livraison confirmé.";
+      }
+      cmd.livraisonConfirmee = true;
+      cmd.livraisonConfirmeeLe = Number(evenement.date) || Date.now();
+      sauvegarder();
+      resultat = { id: evenement.id, ok: true, action: "livrer", reference: cmd.reference };
+    }
+  } else resultat = { id: evenement.id, ok: false, erreur: "Action de scan inconnue." };
+  scansTraites.set(evenement.id, resultat);
+  sauvegarderScans();
+  return resultat;
 }
 
 // ---------- 5. Routes de l'API ----------
@@ -302,30 +421,36 @@ async function api(req, res, url) {
       return repondre(res, 429, { erreur: "Trop d'essais. Réessaie dans quelques minutes." });
     }
 
+    const modePaiement = estAccessoire(produit) ? "livraison" : "mobile_money";
     const cmd = {
       reference: "CMD-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomBytes(4).toString("hex").toUpperCase(),
       produit: produit.nom,
+      categorie: produit.categorie,
       option: offre.libelle,
       montant: offre.prix,
       jours: offre.jours || null,
+      codeVariante: estAccessoire(produit) ? offre.code : null,
+      modePaiement: modePaiement,
       suivi: crypto.randomBytes(16).toString("hex"),   // lien secret du client (jamais révélé par la référence)
       livre: false,
       telephone: telephone,
-      statut: "en_attente",
-      message: "",
+      statut: modePaiement === "livraison" ? "a_payer_livraison" : "en_attente",
+      message: modePaiement === "livraison" ? "Paiement à remettre à l'agent lors de la livraison." : "",
       creeLe: Date.now()
     };
     commandes.set(cmd.reference, cmd);
     sauvegarder();
 
-    try {
-      await lancerPaiement(cmd);
-    } catch (e) {
-      cmd.statut = "echec";
-      cmd.message = "Le service de paiement ne répond pas. Réessaie.";
-      sauvegarder();
+    if (modePaiement === "mobile_money") {
+      try {
+        await lancerPaiement(cmd);
+      } catch (e) {
+        cmd.statut = "echec";
+        cmd.message = "Le service de paiement ne répond pas. Réessaie.";
+        sauvegarder();
+      }
     }
-    return repondre(res, 200, { reference: cmd.reference, statut: cmd.statut, message: cmd.message, suivi: cmd.suivi });
+    return repondre(res, 200, { reference: cmd.reference, statut: cmd.statut, message: cmd.message, suivi: cmd.suivi, modePaiement: cmd.modePaiement });
   }
 
   // État d'une commande (le navigateur la demande toutes les 3 secondes)
@@ -336,7 +461,8 @@ async function api(req, res, url) {
     await actualiser(cmd);
     return repondre(res, 200, {
       reference: cmd.reference, statut: cmd.statut, message: cmd.message,
-      produit: cmd.produit, option: cmd.option || cmd.duree, montant: cmd.montant
+      produit: cmd.produit, categorie: cmd.categorie || "", modePaiement: cmd.modePaiement || "mobile_money",
+      livraisonConfirmee: !!cmd.livraisonConfirmee, option: cmd.option || cmd.duree, montant: cmd.montant
     });
   }
 
@@ -423,6 +549,22 @@ async function api(req, res, url) {
         .slice(0, 50)
         .map(vueAdminCommande);
       return repondre(res, 200, { commandes: recentes });
+    }
+
+    if (req.method === "POST" && url.pathname === "/api/admin/scans/synchroniser") {
+      const corps = await lireCorps(req, 100000);
+      if (!Array.isArray(corps.evenements) || corps.evenements.length > 200) {
+        return repondre(res, 400, { erreur: "Lot de scans invalide (200 événements maximum)." });
+      }
+      const resultats = [];
+      for (const ev of corps.evenements) {
+        if (!ev || typeof ev.id !== "string" || !/^[a-f0-9-]{16,80}$/i.test(ev.id)) {
+          resultats.push({ id: ev && ev.id || "", ok: false, erreur: "Identifiant de scan invalide." });
+          continue;
+        }
+        resultats.push(traiterScan(ev));
+      }
+      return repondre(res, 200, { resultats: resultats });
     }
 
     // Livrer / activer une commande payée : accès du client + date de fin
