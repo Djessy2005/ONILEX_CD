@@ -413,4 +413,5 @@ main { padding-top: 24px; scroll-margin-top: 8px; }
 .hero .cta { background: var(--hero-button); color: var(--hero-button-ink); }
 .hero .cta:hover { background: var(--hero-button); filter: brightness(.94); }
 .hero > :not(.hero-fonds) { position: relative; z-index: 1; }
-@media (prefers-reduced-motion: reduce) { .hero-fond { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-fond { transition: none; } }.marque { display: inline-flex; align-items: center; gap: 9px; }
+.marque-logo { display: block; width: 34px; height: 38px; object-fit: contain; flex: 0 0 auto; }
