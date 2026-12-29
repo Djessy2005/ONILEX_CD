@@ -335,6 +335,7 @@ function vueAbonnement(cmd) {
   const paye = cmd.statut === "paye";
   const vue = {
     reference: cmd.reference, produit: cmd.produit, option: cmd.option || cmd.duree,
+    telephoneMasque: cmd.telephone ? String(cmd.telephone).replace(/\d(?=\d{4})/g, "•") : "",
     montant: cmd.montant, statut: cmd.statut, creeLe: cmd.creeLe,
     categorie: cmd.categorie || "", modePaiement: cmd.modePaiement || "mobile_money",
     livraisonConfirmee: !!cmd.livraisonConfirmee,
