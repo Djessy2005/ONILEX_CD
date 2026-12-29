@@ -314,3 +314,75 @@ main { padding-top: 24px; scroll-margin-top: 8px; }
   .carte { animation: none; transition: none; transform: none !important; }
   .rond { animation: none; }
 }
+
+/* ---------- Navigation ONILEX CD ---------- */
+.nav-principal { flex: 1 1 auto; justify-content: center; align-items: center; gap: 14px; }
+.menu-produits { position: relative; }
+.menu-produits summary { cursor: pointer; list-style: none; }
+.menu-produits summary::-webkit-details-marker { display: none; }
+.menu-produits summary::after { content: "⌄"; margin-left: 5px; }
+.menu-categories {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 10px);
+  left: -14px;
+  display: grid;
+  min-width: 180px;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--trait);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--ombre);
+}
+.categorie-menu-bouton { border: 0; border-radius: 10px; padding: 9px 12px; background: #fff; color: var(--encre); font: inherit; text-align: left; cursor: pointer; }
+.categorie-menu-bouton:hover, .categorie-menu-bouton.actif { background: var(--doux); color: var(--violet-fonce); }
+.recherche-nav { flex: 0 1 240px; min-width: 160px; max-width: 240px; }
+.compte-nav { white-space: nowrap; padding: 9px 13px; border-radius: 999px; background: var(--doux); }
+
+/* ---------- Paiement visible sur les produits ---------- */
+.option { flex-wrap: wrap; }
+.methode-paiement { width: 100%; color: var(--encre-douce); font-size: 0.76rem; font-weight: 700; }
+.wa-produit { display: inline-flex; align-self: flex-start; margin: 3px 6px 0; color: #167a53; font-size: 0.9rem; font-weight: 700; text-decoration: none; }
+.wa-produit:hover { text-decoration: underline; }
+
+/* ---------- Réassurance et FAQ ---------- */
+.reassurance { max-width: 1080px; margin: 8px auto 0; padding: 0 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.reassurance article { padding: 18px; border: 1px solid var(--trait); border-radius: 18px; background: #fff; }
+.reassurance article > span { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 8px; border-radius: 50%; background: #f0edff; color: var(--violet); font-size: 1.2rem; font-weight: 800; }
+.reassurance strong { color: var(--encre); }
+.reassurance p { margin: 8px 0 0; color: var(--encre-douce); font-size: 0.92rem; }
+.faq { max-width: 1080px; margin: 18px auto 0; padding: 32px 20px 8px; }
+.faq h2 { margin: 0 0 14px; font-size: 2rem; }
+.faq details { border-top: 1px solid var(--trait); padding: 14px 2px; }
+.faq summary { color: var(--encre); font-weight: 700; cursor: pointer; }
+.faq details p { margin: 8px 0 0; color: var(--encre-douce); }
+
+@media (max-width: 760px) {
+  .haut { flex-wrap: wrap; gap: 12px; }
+  .nav-principal { order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 10px 14px; }
+  .recherche-nav { flex: 1 1 100%; max-width: none; }
+  .menu-categories { left: 0; }
+  .reassurance { grid-template-columns: 1fr; }
+}
+/* ---------- Panier partagé, commandes séparées par catégorie ---------- */
+.bouton-panier { border: 0; padding: 9px 14px; border-radius: 999px; background: var(--encre); color: #fff; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.bouton-panier span { display: inline-grid; place-items: center; min-width: 23px; height: 23px; margin-left: 4px; padding: 0 5px; border-radius: 50px; background: #fff; color: var(--encre); font-size: .82rem; }
+.bouton-panier.panier-ajoute { background: var(--violet); }
+.option .action-panier-option { width: 100%; color: var(--violet-fonce); font-size: .82rem; font-weight: 800; }
+.option:hover .action-panier-option, .option:active .action-panier-option { color: #fff; }
+.panier-dialog { position: relative; width: min(620px, calc(100vw - 28px)); max-height: min(84vh, 760px); overflow-y: auto; margin: auto; padding: 28px 22px 22px; border: 0; border-radius: 26px; color: var(--encre); box-shadow: 0 30px 80px rgba(14,19,48,.35); }
+.panier-dialog::backdrop { background: rgba(14,19,48,.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.panier-dialog h2 { margin: 0 48px 4px 0; font-size: 1.8rem; }
+.groupe-panier { margin-top: 18px; padding: 15px; border: 1px solid var(--trait); border-radius: 18px; background: #fff; }
+.groupe-panier h3 { margin: 0 0 10px; font-size: 1rem; }
+.groupe-panier h3 span { display: block; color: var(--encre-douce); font-size: .84rem; font-weight: 600; }
+.ligne-panier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-top: 1px solid var(--trait); }
+.ligne-panier-detail { display: grid; gap: 3px; }
+.ligne-panier-detail span, .total-panier { color: var(--encre-douce); font-size: .9rem; }
+.ligne-panier-actions { display: flex; gap: 7px; }
+.petit-panier { border: 1px solid var(--trait); border-radius: 999px; padding: 8px 12px; background: #fff; color: var(--encre); font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
+.petit-panier.plein { border-color: var(--violet); background: var(--violet); color: #fff; }
+.petit-panier:disabled { opacity: .55; cursor: wait; }
+.total-panier { margin: 10px 0 0; text-align: right; font-weight: 700; }
+@media (max-width: 760px) { .bouton-panier { padding: 8px 11px; } }
