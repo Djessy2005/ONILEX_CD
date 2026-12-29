@@ -54,7 +54,7 @@ label { display: block; font-weight: 700; margin-bottom: 6px; }
 .produit .nom { font-size: 1.25rem; font-weight: 800; }
 .sous-titre { margin: 6px 0 0; font-weight: 700; font-size: 0.9rem; color: var(--encre-douce); }
 .options-admin { display: grid; gap: 8px; }
-.offre-admin { display: grid; grid-template-columns: 1fr 110px 86px auto; gap: 8px; align-items: center; }
+.offre-admin { display: grid; grid-template-columns: 1.1fr 150px 100px 76px auto; gap: 8px; align-items: center; }
 .prix-champ { position: relative; }
 .prix-champ span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--encre-douce); pointer-events: none; }
 .prix-champ .champ { padding-right: 32px; }
@@ -90,12 +90,17 @@ th { color: var(--encre-douce); font-weight: 600; }
 
 @media (max-width: 640px) {
   .produit { grid-template-columns: 1fr; }
-  .offre-admin { grid-template-columns: 1fr 96px 74px; }
+  .offre-admin { grid-template-columns: 1fr 1fr; }
+  .offre-admin .champ:first-child { grid-column: 1 / -1; }
   .offre-admin .petit { grid-column: 1 / -1; justify-self: start; }
   .photo { flex-direction: row; align-items: center; flex-wrap: wrap; }
   .apercu { width: 110px; flex: none; }
   .ligne-haut { grid-template-columns: 1fr; }
 }
+
+.actions-admin { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.actions-admin .bouton-contour { margin: 0; text-decoration: none; }
+.actions-admin .gros-bouton { display: inline-block; text-decoration: none; text-align: center; }
 
 /* Commandes : à livrer + actions */
 .pastille { display: inline-block; margin-left: 8px; padding: 3px 12px; border-radius: 999px; background: #fff0d6; color: #9a5b00; font-size: 0.9rem; font-weight: 800; vertical-align: middle; }
@@ -104,3 +109,23 @@ th { color: var(--encre-douce); font-weight: 600; }
 .petit.plein:hover { background: var(--violet-fonce); border-color: var(--violet-fonce); }
 .modale .espace { margin-top: 14px; }
 #livraison { max-height: calc(100vh - 32px); overflow-y: auto; }
+
+.stats-commandes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.stat-commande { padding: 12px 14px; border: 1px solid var(--trait); border-radius: 14px; background: var(--doux); }
+.stat-commande strong { display: block; font-size: 1.5rem; line-height: 1.2; }
+.stat-commande span { color: var(--encre-douce); font-size: .85rem; }
+.filtres-commandes { display: grid; grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(130px, 1fr)); gap: 10px; align-items: end; margin: 12px 0; }
+.filtres-commandes label { margin: 0; }
+.filtres-commandes label span { display: block; margin: 0 0 5px; font-size: .82rem; color: var(--encre-douce); }
+.filtres-commandes .champ { padding: 10px 12px; }
+.compte-resultats { margin: 8px 0; color: var(--encre-douce); font-size: .88rem; }
+.commandes-entete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.commandes-entete h2 { margin-bottom: 14px; }
+.commandes-entete > div { display: flex; align-items: center; gap: 10px; }
+tr[hidden] { display: none; }
+@media (max-width: 760px) {
+  .commandes-entete { align-items: flex-start; flex-direction: column; }
+  .stats-commandes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filtres-commandes { grid-template-columns: 1fr 1fr; }
+  .recherche-commande { grid-column: 1 / -1; }
+}
