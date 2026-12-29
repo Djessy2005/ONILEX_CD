@@ -390,7 +390,7 @@ main { padding-top: 24px; scroll-margin-top: 8px; }
 /* ---------- Fond repris du slider AirPods fourni ---------- */
 .hero {
   border-radius: 28px;
-  background: radial-gradient(50% 50% at 50% 50%, #c7f6d0 0%, #7cb686 92.19%);
+  background: #7cb686;
   padding: clamp(28px, 5vw, 56px) 28px;
   overflow: hidden;
 }
@@ -398,4 +398,19 @@ main { padding-top: 24px; scroll-margin-top: 8px; }
 .hero h1 .accent { color: #174b2a; }
 .hero .cta { background: #102b1a; color: #fff; }
 .hero .cta:hover { background: #174b2a; }
-@media (max-width: 819px) { .hero { border-radius: 22px; padding: 28px 20px 34px; } }
+@media (max-width: 819px) { .hero { border-radius: 22px; padding: 28px 20px 34px; } }.hero { position: relative; --hero-ink: #102b1a; --hero-accent: #174b2a; --hero-button: #102b1a; --hero-button-ink: #fff; }
+.hero-fonds { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.hero-fond { position: absolute; inset: 0; opacity: 0; transition: opacity 2s ease-in-out; }
+.hero-fond.actif { opacity: 1; }
+.hero-fond:nth-child(1) { background: radial-gradient(50% 50% at 50% 50%, #c7f6d0 0%, #7cb686 92.19%); }
+.hero-fond:nth-child(2) { background: radial-gradient(50% 50% at 50% 50%, #d1e4f6 0%, #5f9ccf 100%); }
+.hero-fond:nth-child(3) { background: radial-gradient(50% 50% at 50% 50%, #ffb7b2 0%, #ed746e 100%); }
+.hero-fond:nth-child(4) { background: radial-gradient(50% 50% at 50% 50%, #d7d7d7 0%, #979797 100%); }
+.hero-fond:nth-child(5) { background: radial-gradient(50% 50% at 50% 50%, #6b6b6b 0%, #292929 100%); }
+.hero.hero-texte-clair { --hero-ink: #fff; --hero-accent: #f0fff1; --hero-button: #fff; --hero-button-ink: #17251a; }
+.hero h1, .hero p { color: var(--hero-ink); }
+.hero h1 .accent { color: var(--hero-accent); }
+.hero .cta { background: var(--hero-button); color: var(--hero-button-ink); }
+.hero .cta:hover { background: var(--hero-button); filter: brightness(.94); }
+.hero > :not(.hero-fonds) { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .hero-fond { transition: none; } }
