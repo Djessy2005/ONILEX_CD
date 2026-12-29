@@ -438,3 +438,13 @@ main { padding-top: 24px; scroll-margin-top: 8px; }
   .nav-principal .recherche-nav { flex-basis: 100%; max-width: none; }
 }
 
+
+/* Keep desktop navigation labels on one baseline without wrapping. */
+@media (min-width: 1025px) {
+  .haut { align-items: center; gap: 12px; }
+  .nav-principal { align-items: center; flex: 1 1 auto; flex-wrap: nowrap; gap: clamp(8px, .9vw, 14px); }
+  .nav-principal > a:not(.recherche-nav), .nav-principal > .menu-produits { flex: 0 0 auto; white-space: nowrap; }
+  .menu-produits summary { white-space: nowrap; }
+  .nav-principal .recherche-nav { flex: 1 1 170px; min-width: 135px; max-width: 240px; }
+  .haut > .bouton-panier, .haut > .compte-nav { flex: 0 0 auto; white-space: nowrap; }
+}
