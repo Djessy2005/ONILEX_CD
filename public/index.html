@@ -16,8 +16,8 @@
 
   <section class="hero">
     <div class="hero-texte">
-      <h1>Commande ici,<br>paie avec ton<br><span class="accent">Mobile Money</span></h1>
-      <p>M-Pesa, Airtel Money, Orange Money ou Africell Money. Tu valides sur ton téléphone avec ton code PIN, on s’occupe du reste.</p>
+      <h1>Commande ici,<br>paie selon le<br><span class="accent">type de produit</span></h1>
+      <p>Streaming : Mobile Money. Accessoires : paiement à la livraison. Pour Mobile Money, valide la demande sur ton téléphone avec ton code PIN.</p>
       <a class="cta" href="#produits">Voir les produits</a>
     </div>
     <div class="hero-3d">
@@ -41,9 +41,9 @@
     <h2>Comment ça marche</h2>
     <ol>
       <li><strong>Choisis</strong> ton produit et ton option.</li>
-      <li><strong>Entre</strong> ton numéro Mobile Money.</li>
-      <li><strong>Valide</strong> la demande reçue sur ton téléphone avec ton code PIN.</li>
-      <li><strong>Reçois</strong> ta commande : on te répond sur WhatsApp.</li>
+      <li><strong>Entre</strong> ton numéro Mobile Money pour Streaming, ou ton numéro de contact pour un Accessoire.</li>
+      <li><strong>Paie</strong> l’abonnement Streaming par Mobile Money; règle l’Accessoire à sa livraison.</li>
+      <li><strong>Reçois</strong> ta commande et suis son statut dans « Mes commandes ».</li>
     </ol>
   </section>
 
@@ -59,23 +59,23 @@
     <p id="m-resume" class="resume"></p>
 
     <div id="m-saisie">
-      <label for="m-tel">Numéro Mobile Money</label>
+      <label id="m-tel-label" for="m-tel">Numéro Mobile Money</label>
       <input id="m-tel" type="tel" inputmode="tel" placeholder="Ex : 0991234567" autocomplete="tel">
-      <p class="aide">Tu recevras une demande de paiement sur ce numéro. Valide-la avec ton code PIN.</p>
+      <p id="m-saisie-aide" class="aide">Tu recevras une demande de paiement sur ce numéro. Valide-la avec ton code PIN.</p>
       <p id="m-erreur" class="erreur" role="alert"></p>
       <button id="m-payer" class="payer">Payer</button>
     </div>
 
     <div id="m-attente" hidden>
       <div class="rond" aria-hidden="true"></div>
-      <p class="gros">Regarde ton téléphone</p>
-      <p class="aide">Une demande de paiement vient d’être envoyée. Saisis ton code PIN pour confirmer. Cette fenêtre se met à jour toute seule.</p>
+      <p id="m-attente-titre" class="gros">Regarde ton téléphone</p>
+      <p id="m-attente-aide" class="aide">Une demande de paiement vient d’être envoyée. Saisis ton code PIN pour confirmer. Cette fenêtre se met à jour toute seule.</p>
     </div>
 
     <div id="m-succes" hidden>
-      <p class="gros">Paiement confirmé</p>
+      <p id="m-succes-titre" class="gros">Paiement confirmé</p>
       <p class="aide">Référence : <strong id="m-ref"></strong></p>
-      <p class="aide">Suis ta commande, tes accès et le nombre de jours restants sur la page « Mes commandes ».</p>
+      <p id="m-succes-aide" class="aide">Suis ta commande, tes accès et le nombre de jours restants sur la page « Mes commandes ».</p>
       <a id="m-suivi" class="payer lien">Voir ma commande</a>
       <a id="m-whatsapp" class="payer lien contour" target="_blank" rel="noopener">Prévenir sur WhatsApp</a>
     </div>
