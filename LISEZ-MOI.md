@@ -43,6 +43,10 @@ Tu y vois aussi les 50 dernières commandes et leur statut.
 - **Streaming** : paiement Mobile Money FlexPay, confirmé avant la livraison des accès.
 - **Accessoires** : paiement à l’agent au moment de la livraison. L’agent scanne l’EAN de la variante commandée puis confirme la remise; cette confirmation enregistre le paiement.
 
+## Panier et commandes par catégorie
+- Le panier garde ses articles dans le navigateur et affiche deux groupes : **Accessoires** et **Streaming**.
+- Chaque article crée une commande distincte. Les accessoires restent au paiement à la livraison; le Streaming passe par Mobile Money.
+- La commande streaming suivante reste désactivée pendant la confirmation du paiement en cours. Le panier reprend le suivi après un rechargement de la page.
 ## Vérifier un article et confirmer une livraison par scan
 1. Dans l'administration, chaque option de la catégorie **Accessoires** possède un code EAN-8 ou EAN-13 distinct. Les offres Streaming ne sont pas concernées. Laisse le champ vide pour générer un code EAN interne automatiquement.
 2. Ouvre **Imprimer les codes-barres** pour imprimer une étiquette par variante.
@@ -61,3 +65,4 @@ La caméra demande HTTPS. Le décodeur QR/EAN `html5-qrcode 2.3.9` est inclus lo
 - Choisis un mot de passe admin long et unique. Ne partage jamais `.env` (il contient tes clés).
 - Les prix sont lus par le serveur : le navigateur ne peut pas les changer.
 - Une confirmation de paiement est toujours revérifiée auprès de FlexPay avant d'être acceptée.
+
