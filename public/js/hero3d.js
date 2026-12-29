@@ -1,4 +1,4 @@
-// Scène 3D de la page d'accueil : un cadeau qui flotte, entouré des produits du catalogue.
+// Scène 3D de la page d'accueil : le logo ONILEX_SHOP flotte au centre, entouré des produits du catalogue.
 // Elle réagit à la souris / au doigt. Elle se met en pause quand on ne la voit pas.
 (function () {
   const canvas = document.getElementById("scene3d");
@@ -50,7 +50,7 @@
     if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
     matiereLogo.map = texture; matiereLogo.needsUpdate = true;
   }, undefined, logoTexteSecours);
-  // ---------- Cartes produits qui orbitent autour du cadeau ----------
+  // ---------- Cartes produits qui orbitent autour du logo ----------
   const cartesProduits = [];
   function coinArrondi(ctx, x, y, w, h, r) {
     ctx.beginPath();
