@@ -105,6 +105,13 @@ function afficherPanier() {
   document.getElementById("panier-total-accessoires").textContent = lignesAccessoires ? "Sous-total : " + totalAccessoires + " $" : "Aucun accessoire";
   document.getElementById("panier-total-streaming").textContent = lignesStreaming ? "Sous-total : " + totalStreaming + " $" : "Aucun abonnement";
 }
+function economieOffre(produit, offre) {
+  if (String(produit.categorie || "").trim().toLowerCase() !== "streaming") return 0;
+  const mensuelle = produit.offres.find(function (candidate) { return Number(candidate.jours) === 30; });
+  const mois = Number(offre.jours) / 30;
+  if (!mensuelle || !Number.isFinite(mois) || mois <= 1) return 0;
+  return Math.max(0, Math.round((Number(mensuelle.prix) * mois - Number(offre.prix)) * 100) / 100);
+}
 function creerCarte(produit, position) {
   const carte = document.createElement("article");
   carte.className = "carte";
@@ -157,7 +164,15 @@ function creerCarte(produit, position) {
     const action = document.createElement("span");
     action.className = "action-panier-option";
     action.textContent = "Ajouter au panier";
-    bouton.append(petit, prix, paiement, action);
+    bouton.append(petit, prix, paiement);
+    const economie = economieOffre(produit, offre);
+    if (economie > 0) {
+      const badgeEconomie = document.createElement("span");
+      badgeEconomie.className = "badge-economie";
+      badgeEconomie.textContent = "Économise " + economie + " $";
+      bouton.append(badgeEconomie);
+    }
+    bouton.append(action);
     bouton.addEventListener("click", function () { ajouterAuPanier(produit, index); });
     options.append(bouton);
   });
