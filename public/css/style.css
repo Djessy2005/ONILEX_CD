@@ -415,3 +415,25 @@ main { padding-top: 24px; scroll-margin-top: 8px; }
 .hero > :not(.hero-fonds) { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .hero-fond { transition: none; } }.haut a.marque { display: inline-flex; align-items: center; gap: 3px; }
 .haut a.marque img.marque-logo { display: block; width: 28px; height: 32px; max-width: 28px; margin: 0; object-fit: contain; flex: 0 0 28px; }
+/* ---------- En-tête ordonné et responsive ---------- */
+.menu-produits summary::after { content: "▾"; margin-left: 6px; font-size: .82em; }
+@media (min-width: 1025px) {
+  .haut { flex-wrap: nowrap; gap: 18px; }
+  .nav-principal { justify-content: center; gap: 15px; min-width: 0; }
+}
+@media (max-width: 1024px) {
+  .haut { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; }
+  .haut > .marque { order: 1; }
+  .haut > .bouton-panier { order: 2; margin-left: auto; }
+  .haut > .compte-nav { order: 3; }
+  .haut > .nav-principal { order: 4; flex: 1 0 100%; justify-content: flex-start; gap: 10px 20px; padding: 10px 0 2px; border-top: 1px solid var(--trait); }
+  .nav-principal .recherche-nav { flex: 1 1 180px; max-width: 280px; }
+}
+@media (max-width: 640px) {
+  .haut { gap: 9px 12px; }
+  .haut > .marque { font-size: 1.12rem; }
+  .haut > .marque .marque-logo { width: 25px; height: 29px; max-width: 25px; flex-basis: 25px; }
+  .haut > .nav-principal { gap: 8px 14px; }
+  .nav-principal .lien-haut, .menu-produits summary { font-size: .92rem; }
+  .nav-principal .recherche-nav { flex-basis: 100%; max-width: none; }
+}
