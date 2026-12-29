@@ -387,3 +387,15 @@ main { padding-top: 24px; scroll-margin-top: 8px; }
 .total-panier { margin: 10px 0 0; text-align: right; font-weight: 700; }
 @media (max-width: 760px) { .bouton-panier { padding: 8px 11px; } }
 .badge-economie { display: inline-flex; align-items: center; width: fit-content; padding: 4px 9px; border-radius: 999px; background: #e4f7ed; color: #13734a; font-size: .76rem; font-weight: 800; }
+/* ---------- Fond repris du slider AirPods fourni ---------- */
+.hero {
+  border-radius: 28px;
+  background: radial-gradient(50% 50% at 50% 50%, #c7f6d0 0%, #7cb686 92.19%);
+  padding: clamp(28px, 5vw, 56px) 28px;
+  overflow: hidden;
+}
+.hero h1, .hero p { color: #102b1a; }
+.hero h1 .accent { color: #174b2a; }
+.hero .cta { background: #102b1a; color: #fff; }
+.hero .cta:hover { background: #174b2a; }
+@media (max-width: 819px) { .hero { border-radius: 22px; padding: 28px 20px 34px; } }
