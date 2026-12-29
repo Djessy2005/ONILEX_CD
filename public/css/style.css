@@ -437,3 +437,19 @@ main { padding-top: 24px; scroll-margin-top: 8px; }
   .nav-principal .lien-haut, .menu-produits summary { font-size: .92rem; }
   .nav-principal .recherche-nav { flex-basis: 100%; max-width: none; }
 }
+/* ---------- Alignement horizontal complet du menu ---------- */
+@media (min-width: 1451px) {
+  .haut { max-width: 1500px; flex-wrap: nowrap; gap: 14px; }
+  .nav-principal { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: space-between; gap: 12px; }
+  .nav-principal > a:not(.recherche-nav), .nav-principal > .menu-produits { flex: 0 0 auto; white-space: nowrap; }
+  .nav-principal .recherche-nav { flex: 1 1 180px; min-width: 150px; max-width: 260px; }
+  .haut > .bouton-panier, .haut > .compte-nav { flex: 0 0 auto; white-space: nowrap; }
+}
+@media (max-width: 1450px) {
+  .haut { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; }
+  .haut > .marque { order: 1; }
+  .haut > .bouton-panier { order: 2; margin-left: auto; }
+  .haut > .compte-nav { order: 3; }
+  .haut > .nav-principal { order: 4; flex: 1 0 100%; flex-wrap: wrap; justify-content: flex-start; gap: 10px 20px; padding: 10px 0 2px; border-top: 1px solid var(--trait); }
+  .nav-principal > a:not(.recherche-nav), .nav-principal > .menu-produits { flex: 0 0 auto; white-space: nowrap; }
+}
