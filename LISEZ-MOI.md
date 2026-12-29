@@ -43,6 +43,8 @@ Tu y vois aussi les 50 dernières commandes et leur statut.
 - **Streaming** : paiement Mobile Money FlexPay, confirmé avant la livraison des accès.
 - **Accessoires** : paiement à l’agent au moment de la livraison. L’agent scanne l’EAN de la variante commandée puis confirme la remise; cette confirmation enregistre le paiement.
 
+## Reçu électronique pour le Streaming
+Après confirmation Mobile Money d’une commande Streaming, le bouton **Afficher le reçu électronique** ouvre un reçu privé avec la référence, la date, le service, l’offre, le montant, le téléphone masqué et le lien de suivi de la commande. Le client peut l’imprimer ou choisir **Enregistrer en PDF** dans la fenêtre d’impression. Le lien utilise le jeton privé de suivi de la commande.
 ## Panier et commandes par catégorie
 - Le panier garde ses articles dans le navigateur et affiche deux groupes : **Accessoires** et **Streaming**.
 - Chaque article crée une commande distincte. Les accessoires restent au paiement à la livraison; le Streaming passe par Mobile Money.
