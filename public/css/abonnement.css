@@ -51,3 +51,12 @@
 .champ { width: 100%; font: inherit; padding: 13px 16px; border-radius: 14px; border: 1.5px solid var(--trait); background: var(--doux); color: var(--encre); }
 .champ:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; background: #fff; }
 .retrouver .erreur { min-height: 1.4em; }
+
+/* Fond clair avec des halos de couleur autour du contenu des commandes. */
+body {
+  background-color: #fff;
+  background-image:
+    radial-gradient(ellipse 42rem 35rem at 8% 12%, rgba(91, 61, 245, 0.10), transparent 72%),
+    radial-gradient(ellipse 36rem 32rem at 94% 46%, rgba(18, 184, 166, 0.09), transparent 72%);
+  background-repeat: no-repeat;
+}
