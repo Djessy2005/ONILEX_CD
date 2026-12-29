@@ -455,7 +455,8 @@ async function demarrer() {
     numeroWhatsapp = donnees.whatsapp;
 
     document.title = donnees.boutique;
-    document.getElementById("marque").textContent = donnees.boutique;
+    document.getElementById("marque-nom").textContent = donnees.boutique;
+    document.getElementById("marque").setAttribute("aria-label", donnees.boutique + ", accueil");
     document.getElementById("marque-pied").textContent = donnees.boutique;
     document.getElementById("lien-whatsapp").href = "https://wa.me/" + donnees.whatsapp;
     document.getElementById("bandeau-test").hidden = (donnees.mode !== "simulation");
