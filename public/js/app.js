@@ -478,3 +478,16 @@ async function demarrer() {
 }
 demarrer();
 
+function animerFondsHero() {
+  const hero = document.querySelector(".hero");
+  const fonds = hero ? Array.from(hero.querySelectorAll(".hero-fond")) : [];
+  if (fonds.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let actif = 0;
+  window.setInterval(function () {
+    fonds[actif].classList.remove("actif");
+    actif = (actif + 1) % fonds.length;
+    fonds[actif].classList.add("actif");
+    hero.classList.toggle("hero-texte-clair", actif === 4);
+  }, 3500);
+}
+animerFondsHero();
